@@ -1,0 +1,4184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark" data-fontsize="md" data-cjkfont="kai">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C 語言教學手冊 — 完整筆記與參考</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Design Tokens: Dark (default from spec) & Light themes + Font Scaling
+       ====================================================================== */
+    :root, [data-theme="dark"] {
+      --bg-primary: #0B0E17;
+      --bg-secondary: #131826;
+      --bg-glass: rgba(19, 24, 38, 0.78);
+      --bg-card: linear-gradient(145deg, rgba(25, 33, 54, 0.78), rgba(13, 17, 29, 0.84));
+      --bg-nav: rgba(11, 14, 23, 0.88);
+      --bg-input: rgba(11, 14, 23, 0.74);
+      --bg-code: rgba(7, 10, 17, 0.90);
+      --bg-code-bar: rgba(19, 24, 38, 0.84);
+      --bg-popover: rgba(15, 20, 34, 0.96);
+      --bg-modal: linear-gradient(155deg, rgba(24, 31, 50, 0.97), rgba(11, 14, 23, 0.98));
+      --bg-modal-box: rgba(11, 14, 23, 0.65);
+      --bg-glow-1: rgba(56, 189, 248, 0.08);
+      --bg-glow-2: rgba(212, 175, 55, 0.09);
+
+      --accent-gold: #D4AF37;
+      --accent-gold-hover: #F3E5AB;
+      --accent-magic: #38BDF8;
+      --accent-emerald: #34D399;
+      --accent-rose: #FB7185;
+      --accent-purple: #C084FC;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --text-code: #E2E8F0;
+      --text-body-modal: #CBD5E1;
+
+      --border-gold: rgba(212, 175, 55, 0.25);
+      --border-gold-hover: rgba(212, 175, 55, 0.82);
+      --border-subtle: rgba(148, 163, 184, 0.2);
+
+      --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.48), 0 0 15px rgba(212, 175, 55, 0.12);
+      --shadow-float-hover: 0 14px 40px rgba(0, 0, 0, 0.58), 0 0 22px rgba(212, 175, 55, 0.24);
+      --inset-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+      --scroll-track: rgba(11, 14, 23, 0.72);
+      --scroll-thumb-a: rgba(212, 175, 55, 0.55);
+      --scroll-thumb-b: rgba(56, 189, 248, 0.35);
+
+      --tok-kw: #F5C76B;
+      --tok-type: #38BDF8;
+      --tok-prep: #C084FC;
+      --tok-str: #6EE7B7;
+      --tok-num: #FDBA74;
+      --tok-cmt: #64748B;
+      --tok-fn: #93C5FD;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F4F1EA;
+      --bg-secondary: #FFFFFF;
+      --bg-glass: rgba(255, 253, 249, 0.84);
+      --bg-card: linear-gradient(145deg, rgba(255, 255, 255, 0.90), rgba(247, 243, 234, 0.88));
+      --bg-nav: rgba(248, 245, 239, 0.92);
+      --bg-input: rgba(255, 255, 255, 0.92);
+      --bg-code: #1A202C;
+      --bg-code-bar: #252E3F;
+      --bg-popover: rgba(255, 254, 250, 0.98);
+      --bg-modal: linear-gradient(155deg, rgba(255, 255, 255, 0.98), rgba(247, 243, 235, 0.98));
+      --bg-modal-box: rgba(241, 237, 228, 0.75);
+      --bg-glow-1: rgba(2, 132, 199, 0.08);
+      --bg-glow-2: rgba(180, 130, 28, 0.10);
+
+      --accent-gold: #A17A1C;
+      --accent-gold-hover: #7B5B0F;
+      --accent-magic: #0284C7;
+      --accent-emerald: #059669;
+      --accent-rose: #E11D48;
+      --accent-purple: #7C3AED;
+
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-code: #E2E8F0;
+      --text-body-modal: #334155;
+
+      --border-gold: rgba(161, 122, 28, 0.30);
+      --border-gold-hover: rgba(161, 122, 28, 0.85);
+      --border-subtle: rgba(100, 116, 139, 0.24);
+
+      --shadow-float: 0 8px 26px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(161, 122, 28, 0.06);
+      --shadow-float-hover: 0 12px 34px rgba(15, 23, 42, 0.13), 0 0 14px rgba(161, 122, 28, 0.15);
+      --inset-shine: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+      --scroll-track: rgba(226, 220, 208, 0.75);
+      --scroll-thumb-a: rgba(161, 122, 28, 0.55);
+      --scroll-thumb-b: rgba(2, 132, 199, 0.38);
+
+      --tok-kw: #F5C76B;
+      --tok-type: #38BDF8;
+      --tok-prep: #C084FC;
+      --tok-str: #6EE7B7;
+      --tok-num: #FDBA74;
+      --tok-cmt: #94A3B8;
+      --tok-fn: #93C5FD;
+    }
+
+    /* Font scale: 小 / 中 / 大 */
+    html[data-fontsize="sm"] { font-size: 14px; }
+    html[data-fontsize="md"] { font-size: 16px; }
+    html[data-fontsize="lg"] { font-size: 18px; }
+    html[data-cjkfont="kai"] { --font-ui: var(--font-kai); }
+    html[data-cjkfont="jhenghei"] { --font-ui: var(--font-jhenghei); }
+
+    :root {
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+      --radius-card: 20px;
+      --radius-pill: 999px;
+      --font-kai: 'DFKai-SB', 'BiauKai', 'Kaiti TC', 'TW-Kai', 'Noto Serif TC', serif;
+      --font-jhenghei: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+      --font-ui: var(--font-kai);
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-w: 240px;
+      --topbar-h: 62px;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb-a) var(--scroll-track);
+    }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--scroll-thumb-a), var(--scroll-thumb-b));
+      border: 2px solid var(--scroll-track);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:horizontal {
+      background: linear-gradient(90deg, var(--scroll-thumb-a), var(--scroll-thumb-b));
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+    ::-webkit-scrollbar-corner { background: var(--scroll-track); }
+
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.28s var(--ease-smooth), color 0.28s var(--ease-smooth);
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.3s var(--ease-smooth);
+    }
+    [data-theme="light"] #starfield { opacity: 0.08; }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 45% at 15% 10%, var(--bg-glow-1), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 88% 15%, var(--bg-glow-2), transparent 60%);
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--topbar-h);
+      background: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .topbar-inner {
+      height: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(56, 189, 248, 0.14));
+      border: 1px solid var(--border-gold-hover);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-gold-hover);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent-gold-hover);
+      letter-spacing: 0.05em;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Font Size Control */
+    .seg-control {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-input);
+    }
+    .seg-btn {
+      padding: 0.25rem 0.58rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--accent-gold-hover);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 11px;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      transition: all 0.25s var(--ease-smooth);
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-gold-hover);
+      color: var(--accent-gold-hover);
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.1));
+      border-color: var(--border-gold-hover);
+      color: var(--accent-gold-hover);
+    }
+    .btn-magic {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--accent-magic);
+    }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s var(--ease-smooth);
+    }
+    .btn-icon:hover { border-color: var(--accent-gold); color: var(--accent-gold-hover); }
+    .btn-icon.is-active-gold { background: rgba(212, 175, 55, 0.2); border-color: var(--accent-gold); color: var(--accent-gold-hover); }
+    .btn-icon.is-active-done { background: rgba(52, 211, 153, 0.18); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+
+    .menu-toggle-btn { display: inline-flex; }
+    @media (min-width: 1024px) { .btn-icon.menu-toggle-btn { display: none; } }
+
+    /* Layout Shell: Sidebar + Main */
+    .layout {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      min-height: calc(100vh - var(--topbar-h));
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      z-index: 45;
+      padding: 1rem 0.75rem;
+      background: var(--bg-nav);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.26s var(--ease-smooth);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        position: sticky;
+        top: var(--topbar-h);
+        height: calc(100vh - var(--topbar-h));
+        transform: translateX(0);
+        background: transparent;
+        flex-shrink: 0;
+      }
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      top: var(--topbar-h);
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+    .sidebar-backdrop.open { display: block; }
+    @media (min-width: 1024px) { .sidebar-backdrop.open { display: none; } }
+
+    .sidebar-group-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      padding: 0.45rem 0.6rem 0.2rem;
+      text-transform: uppercase;
+    }
+    .side-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.68rem;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-smooth);
+    }
+    .side-link:hover {
+      background: rgba(212, 175, 55, 0.09);
+      color: var(--text-primary);
+    }
+    .side-link.active {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--border-gold);
+      color: var(--accent-gold-hover);
+      font-weight: 700;
+    }
+    .side-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-magic);
+      min-width: 1.35rem;
+    }
+    .sidebar-progress {
+      margin-top: auto;
+      padding: 0.85rem;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-gold);
+    }
+    .sp-top { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.4rem; }
+    .sp-top strong { color: var(--accent-gold-hover); font-family: var(--font-mono); }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--border-subtle); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-magic), var(--accent-gold)); transition: width 0.35s var(--ease-smooth); }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 1.35rem 1.25rem 2.5rem;
+    }
+    @media (min-width: 768px) { .main-area { padding: 1.6rem 2rem 3rem; } }
+
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-card);
+      box-shadow: var(--inset-shine), var(--shadow-float);
+    }
+
+    .page-head {
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .page-chap {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent-magic);
+      letter-spacing: 0.06em;
+    }
+    .page-title {
+      margin: 0.15rem 0 0.25rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent-gold-hover);
+      letter-spacing: 0.05em;
+    }
+    .page-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      position: relative;
+      z-index: 20;
+    }
+    .search-wrap { position: relative; flex: 1 1 220px; min-width: 190px; }
+    .search-wrap svg { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-input {
+      width: 100%;
+      padding: 0.48rem 0.9rem 0.48rem 2.3rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.22s var(--ease-smooth);
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent-gold); }
+
+    /* Custom Glass Dropdown */
+    .custom-select { position: relative; min-width: 126px; }
+    .custom-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.46rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-smooth);
+    }
+    .custom-select.open .custom-select-trigger,
+    .custom-select-trigger:hover { border-color: var(--border-gold-hover); color: var(--accent-gold-hover); }
+    .custom-select-chevron { width: 14px; height: 14px; color: var(--accent-gold); transition: transform 0.2s; }
+    .custom-select.open .custom-select-chevron { transform: rotate(180deg); }
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 100%;
+      padding: 0.3rem;
+      border-radius: 13px;
+      background: var(--bg-popover);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-gold-hover);
+      box-shadow: var(--shadow-float-hover);
+      opacity: 0;
+      transform: translateY(-5px);
+      pointer-events: none;
+      transition: all 0.18s var(--ease-smooth);
+      z-index: 60;
+    }
+    .custom-select.open .custom-select-menu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .custom-select-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.42rem 0.7rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .custom-select-option:hover { background: rgba(212, 175, 55, 0.14); color: var(--text-primary); }
+    .custom-select-option.selected { background: rgba(56, 189, 248, 0.14); color: var(--accent-gold-hover); font-weight: 700; }
+
+    /* Syntax Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+    @media (min-width: 780px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .syntax-glass-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-card);
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--inset-shine), var(--shadow-float);
+      transition: all 0.28s var(--ease-smooth);
+      overflow: hidden;
+    }
+    .syntax-glass-card:hover {
+      border-color: var(--border-gold-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--inset-shine), var(--shadow-float-hover);
+    }
+    .syntax-glass-card.is-mastered { border-color: rgba(52, 211, 153, 0.55); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .badge {
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-chap { background: rgba(56, 189, 248, 0.13); color: var(--accent-magic); border: 1px solid rgba(56, 189, 248, 0.3); font-family: var(--font-mono); }
+    .badge-lv-1 { background: rgba(52, 211, 153, 0.13); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.32); }
+    .badge-lv-2 { background: rgba(212, 175, 55, 0.15); color: var(--accent-gold-hover); border: 1px solid var(--border-gold); }
+    .badge-lv-3 { background: rgba(251, 113, 133, 0.13); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.32); }
+
+    .card-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
+    .card-title { margin: 0 0 0.15rem; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+    .card-eng { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-gold); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.45rem; }
+    .card-summary { margin: 0 0 0.75rem; font-size: 0.92rem; color: var(--text-secondary); }
+
+    .equiv-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.7rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent-magic);
+      white-space: normal;
+      line-height: 1.5;
+    }
+
+    /* Code shell */
+    .code-shell {
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.36rem 0.7rem;
+      background: var(--bg-code-bar);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #94A3B8;
+    }
+    .copy-btn {
+      padding: 0.16rem 0.52rem;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.12);
+      color: #F3E5AB;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(212, 175, 55, 0.26); }
+    pre.code-block {
+      margin: 0;
+      padding: 0.78rem 0.9rem;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--text-code);
+    }
+    .tok-kw { color: var(--tok-kw); font-weight: 500; }
+    .tok-type { color: var(--tok-type); }
+    .tok-prep { color: var(--tok-prep); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+    .tok-fn { color: var(--tok-fn); }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .tier-note { font-size: 0.78rem; color: var(--text-muted); }
+    .detail-link {
+      background: transparent;
+      border: none;
+      color: var(--accent-gold-hover);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .detail-link:hover { text-decoration: underline; }
+
+    /* Page Flipper Footer */
+    .pager {
+      margin-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Glossary & Keywords Page */
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .kw-card {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-ui);
+      padding: 0.75rem 0.9rem;
+      border-radius: 15px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      cursor: pointer;
+      transition: all 0.22s var(--ease-smooth);
+    }
+    .kw-card:hover {
+      border-color: var(--border-gold-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--inset-shine), var(--shadow-float-hover);
+    }
+    .kw-hint { float: right; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+    .kw-card:hover .kw-hint { color: var(--accent-gold-hover); }
+    .io-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.85rem; }
+    @media (min-width: 640px) { .io-grid { grid-template-columns: 1fr 1fr; } }
+    .kw-word { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; color: var(--accent-gold-hover); }
+    .kw-cat { font-size: 0.72rem; color: var(--accent-magic); margin-left: 0.35rem; }
+    .kw-desc { font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.22rem; line-height: 1.45; }
+
+    .ref-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      margin-bottom: 1.35rem;
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      font-size: 0.9rem;
+    }
+    .ref-table th, .ref-table td {
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .ref-table th {
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--accent-gold-hover);
+      font-weight: 700;
+    }
+    .ref-table tr:last-child td { border-bottom: none; }
+    .mono-inline { font-family: var(--font-mono); font-size: 0.84em; color: var(--accent-magic); }
+
+    .sub-heading {
+      margin: 1.35rem 0 0.75rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-gold-hover);
+      padding-left: 0.6rem;
+      border-left: 3px solid var(--accent-gold);
+    }
+
+    /* Lab & Quiz */
+    .lab-panel, .quiz-panel { padding: 1.45rem; }
+    .lab-controls { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.15rem; }
+    .mem-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+    @media (min-width: 860px) { .mem-grid { grid-template-columns: 1.5fr 1fr; } }
+    .mem-zone {
+      background: var(--bg-modal-box);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 0.95rem;
+    }
+    .mem-zone-title { display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+    .mem-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.65rem; }
+    .mem-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 0.7rem;
+      text-align: center;
+      transition: all 0.25s;
+    }
+    .mem-cell.is-target { border-color: var(--accent-magic); box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
+    .mem-cell.is-pointer { border-color: var(--accent-gold); }
+    .mem-cell.is-freed { border-color: var(--accent-rose); border-style: dashed; opacity: 0.72; }
+    .mem-addr { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+    .mem-name { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent-gold-hover); margin: 0.18rem 0; }
+    .mem-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+    .mem-tag { font-size: 0.72rem; color: var(--accent-magic); min-height: 0.95rem; }
+    .trace-box {
+      margin-top: 1rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #94A3B8;
+      max-height: 130px;
+      overflow: auto;
+    }
+    .trace-line.latest { color: #F3E5AB; }
+
+    .quiz-meta { display: flex; justify-content: space-between; margin-bottom: 0.85rem; font-size: 0.92rem; color: var(--text-secondary); }
+    .quiz-q { font-size: 1.12rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.8rem; }
+    .quiz-options { display: grid; grid-template-columns: 1fr; gap: 0.6rem; margin-top: 0.9rem; }
+    @media (min-width: 720px) { .quiz-options { grid-template-columns: repeat(2, 1fr); } }
+    .quiz-opt {
+      text-align: left;
+      padding: 0.78rem 0.95rem;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--accent-gold); }
+    .quiz-opt.correct { border-color: var(--accent-emerald); background: rgba(52, 211, 153, 0.16); }
+    .quiz-opt.wrong { border-color: var(--accent-rose); background: rgba(251, 113, 133, 0.15); }
+    .quiz-feedback {
+      margin-top: 0.95rem;
+      padding: 0.85rem 1rem;
+      border-radius: 13px;
+      background: var(--bg-modal-box);
+      border-left: 3px solid var(--accent-magic);
+      color: var(--text-body-modal);
+      display: none;
+    }
+    .quiz-feedback.show { display: block; }
+    .quiz-footer { display: flex; justify-content: space-between; margin-top: 1rem; gap: 0.5rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(6, 9, 16, 0.76);
+      backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem 1.7rem;
+      background: var(--bg-modal);
+      border: 1px solid var(--border-gold-hover);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem; }
+    .tier-tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      padding: 0.28rem;
+      border-radius: 13px;
+      background: var(--bg-modal-box);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.95rem;
+    }
+    .tier-tab {
+      padding: 0.38rem 0.95rem;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tier-tab.active-basic { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: var(--accent-emerald); }
+    .tier-tab.active-intermediate { background: rgba(212, 175, 55, 0.2); border-color: var(--accent-gold); color: var(--accent-gold-hover); }
+    .tier-tab.active-hard { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.55); color: var(--accent-rose); }
+
+    .modal-section {
+      margin-top: 0.9rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: 14px;
+      background: var(--bg-modal-box);
+      border: 1px solid var(--border-subtle);
+    }
+    .modal-section h4 { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--accent-gold-hover); }
+    .modal-section p, .modal-section li { margin: 0; font-size: 0.94rem; color: var(--text-body-modal); line-height: 1.7; }
+    .modal-section ul { margin: 0.2rem 0 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .equiv-box { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.06); }
+    .equiv-box h4 { color: var(--accent-magic); }
+    .pitfall-box { border-color: rgba(251, 113, 133, 0.4); background: rgba(251, 113, 133, 0.06); }
+    .pitfall-box h4 { color: var(--accent-rose); }
+    .modal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.15rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-subtle);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.4rem;
+      right: 1.4rem;
+      z-index: 95;
+      padding: 0.6rem 1.05rem;
+      border-radius: 11px;
+      background: var(--bg-popover);
+      border: 1px solid var(--border-gold-hover);
+      color: var(--accent-gold-hover);
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.22s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 2.5rem; color: var(--text-secondary); }
+  
+    /* Clickable reference items & function chips */
+    .ref-row-click {
+      cursor: pointer;
+      transition: background 0.18s var(--ease-smooth);
+    }
+    .ref-row-click:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+    [data-theme="light"] .ref-row-click:hover {
+      background: rgba(2, 132, 199, 0.08);
+    }
+    .ref-row-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      text-align: right;
+    }
+    .ref-row-click:hover .ref-row-hint {
+      color: var(--accent-gold-hover);
+    }
+    .fn-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .fn-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.24rem 0.58rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-code);
+      color: var(--accent-magic);
+      cursor: pointer;
+      transition: all 0.2s var(--ease-smooth);
+    }
+    .fn-chip:hover {
+      border-color: var(--border-gold-hover);
+      color: var(--accent-gold-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Base Converter & Number Systems Page */
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .base-card {
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      transition: border-color 0.2s var(--ease-smooth);
+    }
+    .base-card:focus-within {
+      border-color: var(--border-gold-hover);
+      box-shadow: var(--inset-shine), 0 0 0 2px rgba(212, 175, 55, 0.16);
+    }
+    .base-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+    .base-card-head strong {
+      color: var(--accent-gold-hover);
+    }
+    .base-prefix {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent-magic);
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+    }
+    .base-input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      outline: none;
+    }
+    .base-input:focus {
+      border-color: var(--accent-magic);
+    }
+    .base-input.invalid {
+      border-color: #f87171;
+    }
+    .base-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+    .base-presets-label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-right: 0.25rem;
+    }
+    .base-err {
+      font-size: 0.84rem;
+      color: #f87171;
+      min-height: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .bit-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .bit-group {
+      padding: 0.35rem 0.55rem;
+      border-radius: 10px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-gold);
+      text-align: center;
+      font-family: var(--font-mono);
+      min-width: 3.1rem;
+    }
+    .bit-group .bg-bits {
+      font-size: 0.88rem;
+      color: var(--accent-magic);
+      letter-spacing: 0.08em;
+    }
+    .bit-group .bg-val {
+      font-size: 0.76rem;
+      color: var(--accent-gold-hover);
+      margin-top: 0.15rem;
+    }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+    .step-box {
+      padding: 0.95rem 1.05rem;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .step-box h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.95rem;
+      color: var(--accent-gold-hover);
+    }
+    .step-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-body-modal);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 0.95rem;
+    }
+    .guide-card {
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .guide-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      color: var(--accent-gold-hover);
+    }
+    .guide-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .guide-card .code-wrap {
+      margin: 0;
+    }
+    .custom-base-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .custom-base-row label {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .base-num-select {
+      width: 66px;
+      padding: 0.32rem 0.45rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-code);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+    @media (max-width: 640px) {
+      .base-grid, .step-grid, .guide-grid { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex; align-items:center; gap:0.55rem;">
+        <button type="button" class="btn-icon menu-toggle-btn" id="sidebarToggleBtn" aria-label="開啟目錄">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button type="button" class="brand" id="brandBtn">
+          <span class="brand-icon">C</span>
+          <span class="brand-text">C 語言教學手冊</span>
+        </button>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-control" role="group" aria-label="中文字體">
+          <button type="button" class="seg-btn active" data-cjk="kai">標楷</button>
+          <button type="button" class="seg-btn" data-cjk="jhenghei">正黑</button>
+        </div>
+
+        <div class="seg-control" role="group" aria-label="字體大小">
+          <button type="button" class="seg-btn" data-size="sm">小</button>
+          <button type="button" class="seg-btn active" data-size="md">中</button>
+          <button type="button" class="seg-btn" data-size="lg">大</button>
+        </div>
+
+        <button type="button" class="btn" id="themeToggleBtn" aria-label="切換背景主題">
+          <span id="themeIcon">☀</span>
+          <span id="themeLabel">明亮</span>
+        </button>
+
+        <button type="button" class="btn btn-gold" id="openJsonBtn">JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="layout">
+    <!-- Left Textbook Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="章節目錄">
+      <div class="sidebar-group-label">教科書章節</div>
+      <div id="sidebarNav"></div>
+
+      <div class="sidebar-group-label" style="margin-top:0.5rem;">練習與工具</div>
+      <div id="sidebarTools"></div>
+
+      <div class="sidebar-progress">
+        <div class="sp-top">
+          <span>掌握進度</span>
+          <strong id="sidebarPct">0%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebarFill"></div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.4rem;">
+          已掌握 <span id="sidebarDone">0</span> / <span id="sidebarTotal">0</span> · 收藏 <span id="sidebarSaved">0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area" id="mainArea">
+      <div id="pageRoot"></div>
+    </main>
+  </div>
+
+  <!-- Detail Modal (3-tier examples + equivalent forms) -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="badge-row" id="modalBadges" style="margin-bottom:0.4rem;"></div>
+          <h3 class="card-title" id="modalTitle" style="font-size:1.4rem;"></h3>
+          <div class="card-eng" id="modalEng"></div>
+        </div>
+        <button type="button" class="btn-icon" id="closeDetailModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="tier-tabs" role="tablist">
+        <button type="button" class="tier-tab" data-tier="basic">基礎</button>
+        <button type="button" class="tier-tab" data-tier="intermediate">進階</button>
+        <button type="button" class="tier-tab" data-tier="hard">困難</button>
+      </div>
+
+      <h4 style="margin:0 0 0.55rem; font-size:1.05rem; color:var(--text-primary);" id="tierTitle"></h4>
+
+      <div class="code-shell">
+        <div class="code-bar">
+          <span id="modalFilename">example.c</span>
+          <button type="button" class="copy-btn" id="modalCopyBtn">複製</button>
+        </div>
+        <pre class="code-block" id="modalCode"></pre>
+      </div>
+
+      <div class="modal-section">
+        <h4>輸出結果</h4>
+        <pre style="margin:0; font-family:var(--font-mono); font-size:0.84rem; color:var(--accent-magic); white-space:pre-wrap;" id="modalOutput"></pre>
+      </div>
+
+      <div class="modal-section equiv-box">
+        <h4>等價寫法 / 變型對照</h4>
+        <ul id="modalEquivList"></ul>
+      </div>
+
+      <div class="modal-section">
+        <h4>詳解</h4>
+        <ul id="modalExplainList"></ul>
+      </div>
+
+      <div class="modal-section pitfall-box">
+        <h4>常見錯誤與陷阱</h4>
+        <p id="modalPitfall"></p>
+      </div>
+
+      <div class="modal-nav">
+        <button type="button" class="btn" id="modalPrevBtn">← 上一項</button>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="btn btn-gold" id="modalToggleDoneBtn">標記掌握</button>
+          <button type="button" class="btn" id="modalNextBtn">下一項 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyword Detail Modal -->
+  <div class="modal-backdrop" id="kwModal" role="dialog" aria-modal="true" aria-labelledby="kwModalTitle">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-head">
+        <div>
+          <div class="badge-row" style="margin-bottom:0.35rem;">
+            <span class="badge badge-chap" id="kwModalCat"></span>
+          </div>
+          <h3 class="card-title" id="kwModalTitle" style="font-family:var(--font-mono); font-size:1.5rem; color:var(--accent-gold-hover);"></h3>
+          <p id="kwModalDesc" style="margin:0.2rem 0 0; font-size:0.94rem; color:var(--text-secondary);"></p>
+        </div>
+        <button type="button" class="btn-icon" id="closeKwModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="code-shell">
+        <div class="code-bar">
+          <span id="kwModalFile">demo.c</span>
+          <button type="button" class="copy-btn" id="copyKwCodeBtn">複製</button>
+        </div>
+        <pre class="code-block" id="kwModalCode"></pre>
+      </div>
+
+      <div class="io-grid">
+        <div class="modal-section" style="margin-top:0;">
+          <h4>輸入範例</h4>
+          <pre id="kwModalInput" style="margin:0; font-family:var(--font-mono); font-size:0.84rem; color:var(--text-body-modal); white-space:pre-wrap;"></pre>
+        </div>
+        <div class="modal-section equiv-box" style="margin-top:0;">
+          <h4>輸出結果</h4>
+          <pre id="kwModalOutput" style="margin:0; font-family:var(--font-mono); font-size:0.84rem; color:var(--accent-magic); white-space:pre-wrap;"></pre>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>用途說明</h4>
+        <p id="kwModalNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON Modal -->
+  <div class="modal-backdrop" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="card-title" id="jsonTitle" style="font-size:1.3rem;">JSON 資料結構</h3>
+        <button type="button" class="btn-icon" id="closeJsonModal" aria-label="關閉">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="code-shell">
+        <div class="code-bar">
+          <span>c_textbook_data.json</span>
+          <button type="button" class="copy-btn" id="copyJsonBtn">複製</button>
+        </div>
+        <pre class="code-block" id="jsonPreview" style="max-height:380px;"></pre>
+      </div>
+      <div class="modal-nav">
+        <span id="jsonCountLabel" style="font-size:0.84rem; color:var(--text-muted);"></span>
+        <button type="button" class="btn btn-gold" id="downloadJsonBtn">下載 JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Textbook Pages Definition (Ch 1–15 + Appendices + Lab + Quiz)
+    // =========================================================================
+    const PAGES = [
+      { id: "basics",   num: "01", label: "基礎與型態",       chap: "第 1～3 章", desc: "認識 C 語言、編譯流程、main()、基本型態、const、sizeof 與型態轉換", type: "syntax" },
+      { id: "io",       num: "02", label: "輸入與輸出",       chap: "第 4 章",    desc: "printf() 寬度與進位、scanf() 與緩衝區、getchar/putchar/fgets", type: "syntax" },
+      { id: "ops",      num: "03", label: "運算子與位元",     chap: "第 5、15 章", desc: "設定/複合設定、一元、++/--、關係、邏輯短路、優先順序與位元運算", type: "syntax" },
+      { id: "flow",     num: "04", label: "選擇與迴圈",       chap: "第 6～7 章", desc: "if-else 配對、三元運算子、switch-case、for/while/do-while、break/continue", type: "syntax" },
+      { id: "func",     num: "05", label: "函數與巨集",       chap: "第 8、13 章", desc: "函數原型、傳值呼叫、遞迴、變數作用域與 static/extern、#define 與條件編譯", type: "syntax" },
+      { id: "array",    num: "06", label: "陣列與字串",       chap: "第 9 章",    desc: "一維與多維陣列、氣泡排序、陣列傳遞、字串與 '\\0'、字串陣列", type: "syntax" },
+      { id: "pointer",  num: "07", label: "指標與動態配置",   chap: "第 10、14 章", desc: "& 與 *、指標算術、陣列等價變型、指標與字串、雙重指標、malloc/calloc/free", type: "syntax" },
+      { id: "struct",   num: "08", label: "結構、列舉與檔案", chap: "第 11～12 章", desc: "struct、typedef、union、enum、位元欄位、fopen/fprintf/fread/open 低階檔案", type: "syntax" },
+      { id: "glossary", num: "09", label: "關鍵字與詞彙",     chap: "附錄 C / D", desc: "C 關鍵字、標準函數庫、跳脫序列與格式指定符（皆可點擊查看用法與輸出入）", type: "glossary" },
+      { id: "bases",    num: "10", label: "進位換算大全",     chap: "第 15 章",   desc: "2、8、10、16 進位與自訂基底即時換算、逐步算式、對照表、二補數與小數換算", type: "bases" },
+      { id: "lab",      num: "11", label: "記憶體實驗室",     chap: "互動工具",   desc: "Stack 陣列位址、指標位移與 Heap malloc/free 狀態模擬", type: "lab" },
+      { id: "quiz",     num: "12", label: "隨堂測驗",         chap: "綜合評量",   desc: "涵蓋第 1～15 章高頻考點與等價語法判讀", type: "quiz" }
+    ];
+
+    // Helper to reduce boilerplate while preserving rich 3-tier + equivalent forms
+    const MODULES = [
+      // ===================== P1: Basics & Types (Ch 1–3) =====================
+      {
+        id: "b-entry", page: "basics", chap: "Ch 1–2.2", level: "入門",
+        title: "程式入口與編譯流程", eng: "INCLUDE / MAIN / RETURN",
+        summary: "所有 C 程式自 main() 開始，經前置處理、編譯、連結產生執行檔。",
+        equiv: "int main(void)  ⇔  int main()  ⇔  int main(int argc, char **argv)",
+        preview: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, C!\\n");\n    return 0;\n}`,
+        examples: {
+          basic: {
+            title: "最小完整 C 程式", filename: "ch2_hello.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, C!\\n");\n    return 0;\n}`,
+            output: "Hello, C!",
+            equiv: ["int main(void) 明確表示無參數；int main(int argc, char *argv[]) 接收命令列引數。", "/* 單行或多行註解 */（C89 起支援）⇔ // 單行註解（C99 起支援）。"],
+            points: ["編譯四階段：前置處理(.i) → 編譯(.s) → 組譯(.o) → 連結(執行檔)。", "#include <stdio.h> 會在編譯前插入標準輸入輸出宣告。", "return 0; 回報作業系統程式正常結束。"],
+            pitfall: "void main() 不符合 ISO C 標準；語法錯誤在編譯期抓出，語意（邏輯）錯誤需靠測試與除錯。"
+          },
+          intermediate: {
+            title: "區塊作用域與縮排可讀性", filename: "ch2_block.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int i = 2;\n    if (i < 5) {\n        int temp = i * 10;\n        printf("temp = %d\\n", temp);\n    }\n    return 0;\n}`,
+            output: "temp = 20",
+            equiv: ["單行陳述可省略大括號：if (i < 5) printf(\"...\");，但多行一定要用 { }。", "C 語言以分號 ; 與大括號 { } 區分敘述，不依賴換行。"],
+            points: ["大括號 { } 內構成一個區塊（block），temp 僅在此區塊內有效。", "每個敘述結束必須加分號 ;，但右大括號 } 後面不加分號。"],
+            pitfall: "右大括號外若誤用 ) 或漏掉成對符號會觸發語法錯誤。"
+          },
+          hard: {
+            title: "命令列參數 argc / argv", filename: "ch13_args.c",
+            code: `#include <stdio.h>\n\nint main(int argc, char *argv[]) {\n    for (int i = 0; i < argc; i++) {\n        printf("argv[%d] = %s\\n", i, argv[i]);\n    }\n    return 0;\n}`,
+            output: "argv[0] = ./app\nargv[1] = --flag",
+            equiv: ["char *argv[]  ⇔  char **argv（作為參數時完全等價）。"],
+            points: ["argc 至少為 1，argv[0] 為執行檔路徑，argv[argc] 依標準必為 NULL。", "常用於命令列工具接收輸入檔名與旗標。"],
+            pitfall: "存取 argv[1] 前必須確認 argc >= 2。"
+          }
+        }
+      },
+      {
+        id: "b-types", page: "basics", chap: "Ch 3.2", level: "入門",
+        title: "基本資料型態與溢位", eng: "INT / CHAR / FLOAT / DOUBLE",
+        summary: "整數類（short/int/long/char）與浮點數類（float/double）及 signed/unsigned。",
+        equiv: "short ≡ short int  |  long ≡ long int  |  unsigned ≡ unsigned int",
+        preview: `char ch = 'a';   // ASCII 97\nint n = 12400;\nfloat f = 5.46f;\ndouble d = 5.234;`,
+        examples: {
+          basic: {
+            title: "字元與 ASCII 整數互通", filename: "ch3_char.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    char ch = 'a';\n    printf("ch=%c, ASCII=%d\\n", ch, ch);\n    char c2 = 65;\n    printf("c2=%c\\n", c2);\n    return 0;\n}`,
+            output: "ch=a, ASCII=97\nc2=A",
+            equiv: ["char ch = 'a';  ⇔  char ch = 97;", "'A'（字元常數，1 byte） ≠ \"A\"（字串常數，2 bytes 含 '\\0'）。"],
+            points: ["'A'=65, 'Z'=90, 'a'=97, 'z'=122, '0'=48。", "單引號包單一字元，雙引號包字串。"],
+            pitfall: "char ch = '7';（ASCII 55）與 char ch = 7;（響鈴控制字元 BEL）完全不同。"
+          },
+          intermediate: {
+            title: "短整數溢位與浮點數後綴", filename: "ch3_overflow.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    short s = 32767;\n    int sum = s + 1;\n    float f = 5.46f;   // f 表示 float\n    double e = 2.45e2; // 科學記號 245.0\n    printf("sum=%d, f=%.2f, e=%.1f\\n", sum, f, e);\n    return 0;\n}`,
+            output: "sum=32768, f=5.46, e=245.0",
+            equiv: ["245.0  ⇔  2.45e2  ⇔  2.45E2", "5.46f / 5.46F 為 float；5.46 預設為 double。"],
+            points: ["short 常見為 2 bytes（-32768 ~ 32767），加 1 若仍存回 short 會溢位。", "改用 int（4 bytes）接收即可避免該溢位。"],
+            pitfall: "30000.1f + 0.0004f 因 float 只有約 6～7 位有效數字，可能出現精度誤差，需高精確度時改用 double。"
+          },
+          hard: {
+            title: "固定寬度整數與 signed/unsigned 比較", filename: "ch3_stdint.c",
+            code: `#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int a = -1;\n    unsigned int b = 1;\n    int32_t id = -1024;\n    uint8_t byte = 255;\n    printf("-1<1u? %d, id=%d, byte=%u\\n", a < b, id, byte);\n    return 0;\n}`,
+            output: "-1<1u? 0, id=-1024, byte=255",
+            equiv: ["signed int a  ⇔  int a（未指定時預設有號）。"],
+            points: ["C 與 unsigned 比較時，-1 會轉為極大正數，故 -1 < 1u 為假（0）。", "跨平台協定建議使用 <stdint.h> 的 int32_t / uint8_t。"],
+            pitfall: "有號整數溢位屬未定義行為（UB），無號整數溢位則依模數回繞。"
+          }
+        }
+      },
+      {
+        id: "b-sizeof-cast", page: "basics", chap: "Ch 3.3–3.4", level: "入門",
+        title: "sizeof、const 與型態轉換", eng: "SIZEOF / CONST / TYPE CAST",
+        summary: "查詢型態或常數佔用的位元組，並透過顯式或隱式規則轉換型態。",
+        equiv: "sizeof(x)  ⇔  sizeof x（變數/常數可省括號；型態如 sizeof(int) 必加括號）",
+        preview: `size_t sz = sizeof(double);\nint k = (int)3.9;   // 強制轉型 -> 3`,
+        examples: {
+          basic: {
+            title: "查詢型態與常數的位元組", filename: "ch3_sizeof.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    printf("int=%zu, double=%zu\\n", sizeof(int), sizeof(double));\n    printf("578=%zu, 6.78f=%zu, 718.26=%zu\\n",\n           sizeof(578), sizeof(6.78f), sizeof(718.26));\n    return 0;\n}`,
+            output: "int=4, double=8\n578=4, 6.78f=4, 718.26=8",
+            equiv: ["sizeof(578)  ⇔  sizeof 578", "常數 6.78f 為 float(4 bytes)；718.26 預設 double(8 bytes)。"],
+            points: ["sizeof 是「關鍵字／運算子」而非函數，在編譯期就決定結果（除 VLA 外）。", "印出 sizeof 結果請搭配 %zu（size_t）。"],
+            pitfall: "sizeof('a') 在 C 語言中是 4 bytes（字元常數型態為 int），但在 C++ 中是 1 byte。"
+          },
+          intermediate: {
+            title: "強制型態轉換（Explicit Cast）", filename: "ch3_cast.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a = 15;\n    printf("float: %f\\n", (float)a);\n    printf("exp:   %e\\n", (double)a);\n    printf("trunc: %d\\n", (int)123.39f);\n    return 0;\n}`,
+            output: "float: 15.000000\nexp:   1.500000e+01\ntrunc: 123",
+            equiv: ["(double)a / b  ⇔  a / (double)b  ⇔  1.0 * a / b"],
+            points: ["浮點數強制轉為整數時直接捨去小數，不會四捨五入。", "printf 的格式碼與參數型態不符時（如用 %f 印 int），必須先轉型否則輸出錯誤。"],
+            pitfall: "(double)(5 / 2) 得到的是 2.0，必須在除法前先轉型 (double)5 / 2。"
+          },
+          hard: {
+            title: "const 修飾子與 #define 的差異", filename: "ch8_const.c",
+            code: `#include <stdio.h>\n\nconst double PI = 3.14159;\n\nint main(void) {\n    int x = 10, y = 20;\n    const int *p1 = &x; // 值不可改\n    p1 = &y;\n    int *const p2 = &x; // 指標指向不可改\n    *p2 = 30;\n    printf("PI=%.2f *p1=%d x=%d\\n", PI, *p1, x);\n    return 0;\n}`,
+            output: "PI=3.14 *p1=20 x=30",
+            equiv: ["const int *p  ⇔  int const *p（兩者完全等價：指向常數）。"],
+            points: ["const 受作用域與型別檢查保護，優於無型別的 #define 文字替換。", "由右向左讀指標宣告：int *const p 代表 p 本身是常數指標。"],
+            pitfall: "嘗試對 const 變數賦值（如 PI = 3.14;）編譯器會直接拒絕。"
+          }
+        }
+      },
+
+      // ===================== P2: Formatted I/O (Ch 4) =====================
+      {
+        id: "io-printf", page: "io", chap: "Ch 4.1", level: "入門",
+        title: "printf() 寬度、對齊與進位", eng: "PRINTF FORMATTING",
+        summary: "控制欄位寬度、補零、小數精度，以及十/八/十六進位輸出。",
+        equiv: "printf(\"text\\n\")  ⇔  puts(\"text\")（純字串自動換行）",
+        preview: `int n = 42;\nprintf("%05d | 0%o | 0x%X\\n", n, n, n);`,
+        examples: {
+          basic: {
+            title: "寬度、左對齊與補零", filename: "ch4_width.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int n = 42;\n    printf("[%6d]\\n", n);\n    printf("[%-6d]\\n", n);\n    printf("[%06d]\\n", n);\n    printf("[%.2f]\\n", 3.14159);\n    return 0;\n}`,
+            output: "[    42]\n[42    ]\n[000042]\n[3.14]",
+            equiv: ["%6d（右對齊補空白）、%-6d（左對齊）、%06d（左補 0）。"],
+            points: ["小數點後的數字代表小數精度（浮點）或最大字元數（字串）。", "加上 + 旗標（%+d）可強制顯示正負號。"],
+            pitfall: "寬度小於數值本身位數時，printf 不會截斷數字，會完整輸出。"
+          },
+          intermediate: {
+            title: "不同進位輸出：十 / 八 / 十六進位", filename: "ch4_base.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int n = 42;\n    printf("dec=%d oct=%o hex=%x HEX=%X\\n", n, n, n, n);\n    printf("alt: %#o  %#x  %#X\\n", n, n, n);\n    return 0;\n}`,
+            output: "dec=42 oct=52 hex=2a HEX=2A\nalt: 052  0x2a  0X2A",
+            equiv: ["%#x 會自動加上 0x 前綴，等同手動寫 0x%x。"],
+            points: ["%o 八進位、%x 小寫十六進位、%X 大寫十六進位。", "%u 用於 unsigned int；%p 用於記憶體位址。"],
+            pitfall: "用 %f 印出 int 或用 %d 印出 double 均屬型態不符，會印出垃圾值。"
+          },
+          hard: {
+            title: "動態寬度/精度修飾子 *", filename: "ch4_dyn.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    const char *s = "hello world";\n    int len = 5;\n    printf("%*s\\n", 10, "hi");\n    printf("%.*s\\n", len, s);\n    return 0;\n}`,
+            output: "        hi\nhello",
+            equiv: ["printf(\"%.*s\", 5, s)  ⇔  printf(\"%.5s\", s)"],
+            points: ["星號 * 可從參數列動態決定寬度或字串截斷長度。", "適合實作零拷貝子字串輸出與對齊表格。"],
+            pitfall: "傳給 %* 的寬度參數必須是 int 型態，不可直接傳 size_t。"
+          }
+        }
+      },
+      {
+        id: "io-scanf-char", page: "io", chap: "Ch 4.2–4.4", level: "入門",
+        title: "scanf()、緩衝區與字元輸入", eng: "SCANF / GETCHAR / PUTCHAR",
+        summary: "安全讀取數值、字元與整行字串，處理 stdin 殘留換行字元。",
+        equiv: "ch = getchar();  ⇔  scanf(\"%c\", &ch);  |  putchar(ch);  ⇔  printf(\"%c\", ch);",
+        preview: `int n = 0; char c = ' ';\nif (scanf("%d %c", &n, &c) == 2) {\n    printf("%d %c\\n", n, c);\n}`,
+        examples: {
+          basic: {
+            title: "scanf 讀取數值與跳過空白", filename: "ch4_scanf.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a = 0;\n    double b = 0.0;\n    if (scanf("%d %lf", &a, &b) == 2) {\n        printf("a=%d, b=%.2f\\n", a, b);\n    }\n    return 0;\n}`,
+            output: "(輸入 10 3.5) a=10, b=3.50",
+            equiv: ["scanf 讀 double 必用 %lf；讀 float 用 %f。"],
+            points: ["scanf 參數必須傳位址（&a），字元陣列/字串除外（陣列名稱即位址）。", "回傳值等於成功讀取並賦值的項目數。"],
+            pitfall: "漏掉 & 是初學者觸發當機（Segmentation Fault）的頭號原因。"
+          },
+          intermediate: {
+            title: "讀取字元前清除換行緩衝區", filename: "ch4_buf.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int num = 0;\n    char ch = ' ';\n    scanf("%d", &num);\n    scanf(" %c", &ch); // 前導空白會跳過 '\\n' 與空白\n    putchar(ch);\n    putchar('\\n');\n    return 0;\n}`,
+            output: "(輸入 5↵A) A",
+            equiv: ["scanf(\" %c\", &ch)  ⇔  while ((c = getchar()) != '\\n' && c != EOF); 後再 getchar()"],
+            points: ["%c 不會自動跳過緩衝區中殘留的換行字元 '\\n'。", "教科書提及的 getche()/getch() 屬非標準 <conio.h> 函數，跨平台請改用標準 getchar()。"],
+            pitfall: "避免依賴非標準的 fflush(stdin)，其在 Linux/macOS 為未定義行為。"
+          },
+          hard: {
+            title: "安全整行輸入：fgets + sscanf", filename: "ch4_fgets.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    char line[64];\n    int x = 0, y = 0;\n    if (fgets(line, sizeof(line), stdin) != NULL) {\n        if (sscanf(line, "%d %d", &x, &y) == 2) {\n            printf("sum=%d\\n", x + y);\n        }\n    }\n    return 0;\n}`,
+            output: "(輸入 8 14) sum=22",
+            equiv: ["取代危險的 gets(line)（已在 C11 標準移除）。"],
+            points: ["fgets 明確限制讀取大小，防止緩衝區溢位。", "將輸入與解析分離，格式錯時不會污染後續讀取。"],
+            pitfall: "fgets 會把 Enter 鍵產生的 '\\n' 一併存進陣列，需視情況去除。"
+          }
+        }
+      },
+
+      // ===================== P3: Operators & Bitwise (Ch 5, 15) =====================
+      {
+        id: "op-assign-inc", page: "ops", chap: "Ch 5.1–5.3", level: "入門",
+        title: "設定、複合運算與 ++/--", eng: "ASSIGNMENT & INC/DEC",
+        summary: "區分設定 = 與比較 ==，掌握複合設定及前置/後置遞增遞減時機。",
+        equiv: "a += b ⇔ a = a + b | a -= b ⇔ a = a - b | a *= b ⇔ a = a * b | a++ ⇔ a = a + 1",
+        preview: `int a = 5;\nint x = a++;  // x=5, a=6\nint y = ++a;  // y=7, a=7`,
+        examples: {
+          basic: {
+            title: "五種複合設定運算子", filename: "ch5_compound.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a = 10;\n    a += 5;  // 15\n    a -= 3;  // 12\n    a *= 2;  // 24\n    a /= 4;  // 6\n    a %= 4;  // 2\n    printf("a = %d\\n", a);\n    return 0;\n}`,
+            output: "a = 2",
+            equiv: ["a *= b + 1  ⇔  a = a * (b + 1)（右側視為整體括號，而非 a * b + 1）。"],
+            points: ["= 是設定（賦值），== 才是相等比較。", "複合設定右結合，優先順序與 = 相同（最低）。"],
+            pitfall: "a *= b + 1 容易誤算成 a * b + 1，實際上右側會先求值。"
+          },
+          intermediate: {
+            title: "前置 ++a 與後置 a++ 的差異", filename: "ch5_inc.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a = 5, b = 5;\n    int r1 = a++;\n    int r2 = ++b;\n    printf("r1=%d a=%d | r2=%d b=%d\\n", r1, a, r2, b);\n    return 0;\n}`,
+            output: "r1=5 a=6 | r2=6 b=6",
+            equiv: ["單獨成行時 a++; 與 ++a; 效果完全相同。"],
+            points: ["後置 a++：先取舊值參與運算，之後再加 1。", "前置 ++a：先加 1，再以新值參與運算。"],
+            pitfall: "避免在同一運算式多次修改同一變數（如 i = i++ + ++i;），屬未定義行為。"
+          },
+          hard: {
+            title: "優先順序、短路求值綜合判讀", filename: "ch5_short.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int x = 1, y = 2;\n    int res = (x-- == 1) || (++y > 2);\n    printf("res=%d x=%d y=%d\\n", res, x, y);\n    return 0;\n}`,
+            output: "res=1 x=0 y=2",
+            equiv: ["!(a && b)  ⇔  (!a) || (!b)（笛摩根定律）。"],
+            points: ["x-- == 1 先用舊值 1 比較得真（1），再將 x 減為 0。", "因 || 左側已為真，右側 ++y 完全不會執行，y 維持 2。"],
+            pitfall: "&& 優先順序高於 ||，混用時請加上括號提高可讀性。"
+          }
+        }
+      },
+      {
+        id: "op-bitwise", page: "ops", chap: "Ch 15", level: "進階",
+        title: "位元運算與移位", eng: "BITWISE & | ^ ~ << >>",
+        summary: "直接對整數二進位元進行邏輯與移位操作。",
+        equiv: "x << 1 ⇔ x * 2  |  x >> 1 ⇔ x / 2（非負整數）  |  !x ⇔ (x == 0)",
+        preview: `unsigned int f = 0b0101;\nf |=  (1u << 1);  // 設第 1 位\nf &= ~(1u << 2);  // 清第 2 位`,
+        examples: {
+          basic: {
+            title: "AND / OR / XOR / NOT 與移位", filename: "ch15_bit.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    unsigned int a = 0b1100, b = 0b1010;\n    printf("AND=%u OR=%u XOR=%u L=%u R=%u\\n",\n           a & b, a | b, a ^ b, a << 1, a >> 1);\n    return 0;\n}`,
+            output: "AND=8 OR=14 XOR=6 L=24 R=6",
+            equiv: ["x << k 等同乘以 2^k；無號數 x >> k 等同除以 2^k。"],
+            points: ["& 遮罩取位、| 設位為 1、^ 翻轉位元、~ 按位反轉。", "注意區分位元 & | ~ 與邏輯 && || !。"],
+            pitfall: "位元運算優先順序低於 == 與 !=，寫成 (a & mask) != 0 務必加括號。"
+          },
+          intermediate: {
+            title: "常用位元旗標操作公式", filename: "ch15_flag.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    unsigned int flag = 0;\n    flag |= (1u << 3);          // 設定 bit 3\n    int on = (flag >> 3) & 1u;  // 讀取 bit 3\n    flag ^= (1u << 3);          // 翻轉 bit 3\n    printf("on=%d after=%u\\n", on, flag);\n    return 0;\n}`,
+            output: "on=1 after=0",
+            equiv: ["清零 bit k：flag &= ~(1u << k);"],
+            points: ["使用 1u（無號）做移位可避免符號位溢位問題。", "廣泛用於權限管理與硬體暫存器控制。"],
+            pitfall: "移位量不可為負數，也不可大於或等於型別位元數（例如 32 位元 int 不可 << 32）。"
+          },
+          hard: {
+            title: "x & (x - 1) 計算 1 的位數", filename: "ch15_pop.c",
+            code: `#include <stdio.h>\n\nint count_ones(unsigned int x) {\n    int c = 0;\n    while (x) { x &= (x - 1); c++; }\n    return c;\n}\n\nint main(void) {\n    printf("%d\\n", count_ones(0x2D));\n    return 0;\n}`,
+            output: "4",
+            equiv: ["判斷 2 的冪次：(x > 0) && ((x & (x - 1)) == 0)"],
+            points: ["每次 x &= (x - 1) 皆消去最低位的 1，迴圈次數等於 1 的個數。"],
+            pitfall: "負數右移在 C 中屬於實作定義（通常為算術右移），位元技巧應優先用 unsigned。"
+          }
+        }
+      },
+
+      // ===================== P4: Selection & Loops (Ch 6–7) =====================
+      {
+        id: "fl-if-switch", page: "flow", chap: "Ch 6", level: "入門",
+        title: "if-else、三元與 switch", eng: "IF / ELSE / ?: / SWITCH",
+        summary: "選擇性敘述三種常見等價變型與 else 配對原則。",
+        equiv: "if (c) x = a; else x = b;  ⇔  x = c ? a : b;",
+        preview: `int max = (a > b) ? a : b;\nswitch (op) {\n    case '+': r = a + b; break;\n    default: r = 0;\n}`,
+        examples: {
+          basic: {
+            title: "if-else 與條件運算子 ?: 互換", filename: "ch6_ternary.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a = 12, b = 18;\n    int m1;\n    if (a > b) m1 = a;\n    else m1 = b;\n    int m2 = (a > b) ? a : b;\n    printf("m1=%d m2=%d\\n", m1, m2);\n    return 0;\n}`,
+            output: "m1=18 m2=18",
+            equiv: ["if (c) m = a; else m = b;  ⇔  m = (c) ? a : b;"],
+            points: ["在 C 中 0 為假，任何非 0 皆為真。", "三元運算子 ?: 是唯一需要三個運算元的運算子。"],
+            pitfall: "切勿寫 0 <= x <= 10，應寫 x >= 0 && x <= 10。"
+          },
+          intermediate: {
+            title: "dangling else 配對問題", filename: "ch6_dangle.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int n = -3;\n    if (n >= 0) {\n        if (n <= 10) puts("0~10");\n    } else {\n        puts("negative");\n    }\n    return 0;\n}`,
+            output: "negative",
+            equiv: ["若省略外層 { }，else 會強制與「最近的未配對 if」（內層 if）結合！"],
+            points: ["縮排不會影響編譯器判斷，大括號才是決定配對的唯一依據。", "實務上建議所有 if/else 一律加上大括號。"],
+            pitfall: "課本 prog6_7 與 prog6_8 正是透過有無大括號展示完全相反的執行結果。"
+          },
+          hard: {
+            title: "switch-case 合併標籤與狀態機", filename: "ch6_switch.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    char ch = 'A';\n    switch (ch) {\n        case 'a': case 'A':\n            puts("Level A");\n            break;\n        case 'b': case 'B':\n            puts("Level B");\n            break;\n        default:\n            puts("Other");\n            break;\n    }\n    return 0;\n}`,
+            output: "Level A",
+            equiv: ["switch (x) 可改寫為等價的 if (x == ...) else if (x == ...)，但 switch 僅限整數/字元常數。"],
+            points: ["省略 break 可讓多個 case 共用同一段程式（fall-through）。", "default 分支用於處理未列出之數值。"],
+            pitfall: "case 標籤內不可直接放 float、double 或字串。"
+          }
+        }
+      },
+      {
+        id: "fl-loops", page: "flow", chap: "Ch 7", level: "入門",
+        title: "for / while / do-while 互換", eng: "LOOPS / BREAK / CONTINUE",
+        summary: "三種迴圈在邏輯上可互相改寫，搭配 break 與 continue 控制流程。",
+        equiv: "for (init; cond; step) body;  ⇔  init; while (cond) { body; step; }",
+        preview: `for (int i = 0; i < 5; i++) {\n    if (i == 2) continue;\n    if (i == 4) break;\n    printf("%d ", i);\n}`,
+        examples: {
+          basic: {
+            title: "for 與 while 等價寫法對照", filename: "ch7_equiv.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int s1 = 0, s2 = 0;\n    for (int i = 1; i <= 5; i++) s1 += i;\n    int j = 1;\n    while (j <= 5) { s2 += j; j++; }\n    printf("s1=%d s2=%d\\n", s1, s2);\n    return 0;\n}`,
+            output: "s1=15 s2=15",
+            equiv: ["for (;;) { ... }  ⇔  while (1) { ... }（無窮迴圈等價寫法）。", "for (int i = 0; i < n; i++); 為空迴圈。"],
+            points: ["已知次數用 for；條件驅動用 while；至少執行一次用 do-while。", "for 的三個區塊皆可省略，但兩個分號 ; ; 必須保留。"],
+            pitfall: "for (i = 0; i < 5; i++); 結尾誤加分號會變成空迴圈，導致後方區塊只執行一次。"
+          },
+          intermediate: {
+            title: "do-while 與 break / continue", filename: "ch7_ctrl.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int sum = 0, i = 0;\n    do {\n        i++;\n        if (i == 3) continue;\n        sum += i;\n    } while (i < 5);\n    printf("sum=%d\\n", sum);\n    return 0;\n}`,
+            output: "sum=12",
+            equiv: ["continue 跳到條件檢查（for 會先執行 step）；break 立即跳離最內層迴圈。"],
+            points: ["do-while 為後測迴圈，末尾務必加分號 ;。", "在 while / do-while 內若用 continue，更新變數必須寫在 continue 之前。"],
+            pitfall: "漏寫迴圈變數更新會造成無窮迴圈。"
+          },
+          hard: {
+            title: "巢狀迴圈九九乘法與無號倒數", filename: "ch7_nested.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    for (size_t i = 4; i-- > 0; ) {\n        printf("%zu ", i);\n    }\n    putchar('\\n');\n    return 0;\n}`,
+            output: "3 2 1 0",
+            equiv: ["若 i 為 signed int，可寫 for (int i = 3; i >= 0; i--)。"],
+            points: ["size_t 等無號型別不可寫 i >= 0，因 0 減 1 會回繞為最大值。", "i-- > 0 先比較舊值大於 0，再減 1。"],
+            pitfall: "巢狀迴圈中的 break 只會跳離最內層那一圈。"
+          }
+        }
+      },
+
+      // ===================== P5: Functions & Preprocessor (Ch 8, 13) =====================
+      {
+        id: "fn-scope", page: "func", chap: "Ch 8.1–8.6", level: "入門",
+        title: "函數、遞迴與變數種類", eng: "FUNCTION / RECURSION / STATIC",
+        summary: "函數原型與定義、傳值呼叫、遞迴堆疊，以及區域/全域/static 生命週期。",
+        equiv: "void f(void)（明確無參數）  |  函數定義寫在 main() 前可省略原型",
+        preview: `int fac(int n) {\n    return (n <= 1) ? 1 : n * fac(n - 1);\n}`,
+        examples: {
+          basic: {
+            title: "函數原型與傳值呼叫", filename: "ch8_basic.c",
+            code: `#include <stdio.h>\n\nint add(int, int); // 原型可省略參數名\n\nint main(void) {\n    printf("%d\\n", add(5, 3));\n    return 0;\n}\nint add(int a, int b) { return a + b; }`,
+            output: "8",
+            equiv: ["int add(int a, int b);  ⇔  int add(int, int);"],
+            points: ["預設為傳值呼叫（Call by Value），函數內修改參數不會影響外部變數。", "不同函數內可使用相同區域變數名稱，彼此空間獨立。"],
+            pitfall: "宣告為 void 的函數不可 return 數值；非 void 函數必須在所有路徑 return 值。"
+          },
+          intermediate: {
+            title: "靜態變數 static 與區域/全域對照", filename: "ch8_static.c",
+            code: `#include <stdio.h>\n\nvoid counter(void) {\n    static int c = 0; // 只初始化一次\n    c++;\n    printf("%d ", c);\n}\n\nint main(void) {\n    counter(); counter(); counter();\n    return 0;\n}`,
+            output: "1 2 3 ",
+            equiv: ["extern int g; 用於在多檔編譯時宣告定義於其他 .c 檔的全域變數。"],
+            points: ["區域變數存在於 Stack，函數結束即銷毀。", "static 區域變數生命週期貫穿整個程式，但作用域仍限於該函數。"],
+            pitfall: "過度依賴全域變數會降低模組獨立性並增加除錯難度。"
+          },
+          hard: {
+            title: "遞迴函數：階乘與費氏數列", filename: "ch8_rec.c",
+            code: `#include <stdio.h>\n\nint fac(int n) {\n    if (n <= 1) return 1; // 終止條件\n    return n * fac(n - 1);\n}\n\nint main(void) {\n    printf("5! = %d\\n", fac(5));\n    return 0;\n}`,
+            output: "5! = 120",
+            equiv: ["任何線性遞迴皆可等價改寫為迴圈（通常較省 Stack 空間）。"],
+            points: ["遞迴必須包含「終止條件」與「朝終止條件收斂的遞迴步驟」。", "每次呼叫都會在 Stack 壓入一個新的框架。"],
+            pitfall: "缺少終止條件或深度過大將導致堆疊溢位（Stack Overflow）。"
+          }
+        }
+      },
+      {
+        id: "fn-macro", page: "func", chap: "Ch 8.7–8.8、13", level: "進階",
+        title: "前置處理器 #define 與條件編譯", eng: "#DEFINE / #IFDEF / #INCLUDE",
+        summary: "常數巨集、帶引數巨集、條件式編譯與自訂標頭檔防護。",
+        equiv: "#include <stdio.h>（系統路徑）  vs  #include \"my.h\"（先找目前專案路徑）",
+        preview: `#define PI 3.14159\n#define SQ(x) ((x) * (x))`,
+        examples: {
+          basic: {
+            title: "#define 取代常數與簡單函數", filename: "ch8_define.c",
+            code: `#include <stdio.h>\n\n#define PI 3.14\n#define SQUARE(x) ((x) * (x))\n\nint main(void) {\n    printf("%.2f %d\\n", PI, SQUARE(2 + 3));\n    return 0;\n}`,
+            output: "3.14 25",
+            equiv: ["若漏掉內層括號 #define SQ(x) x*x，SQ(2+3) 會展開成 2+3*2+3 = 11！"],
+            points: ["#define 在編譯前做純文字代換，行尾不可以加分號。", "巨集展開無呼叫成本，但無型別檢查。"],
+            pitfall: "切勿傳入 SQUARE(i++)，會被展開為 ((i++) * (i++)) 導致未定義行為。"
+          },
+          intermediate: {
+            title: "Header Guard 標頭檔重複含括防護", filename: "ch13_guard.h",
+            code: `#ifndef AREA_H\n#define AREA_H\n\ndouble circle_area(double r);\n\n#endif /* AREA_H */`,
+            output: "防止重複定義編譯錯誤",
+            equiv: ["#ifndef / #define / #endif（標準可攜）  ⇔  #pragma once（主流編譯器支援）。"],
+            points: ["大型程式分檔編譯（main.c + area.c + area.h）必備防護。", "使用 gcc main.c area.c -o app 連結成執行檔。"],
+            pitfall: "不要把函數的「實體定義」直接放在共用 .h 檔，否則多重 include 會觸發重複定義連結錯誤。"
+          },
+          hard: {
+            title: "條件編譯 #if / #ifdef / #else", filename: "ch13_ifdef.c",
+            code: `#include <stdio.h>\n\n#define MODE 2\n\nint main(void) {\n#if MODE == 1\n    puts("Release");\n#elif defined(MODE) && MODE == 2\n    puts("Debug");\n#else\n    puts("Default");\n#endif\n    return 0;\n}`,
+            output: "Debug",
+            equiv: ["#ifdef X  ⇔  #if defined(X)  |  #ifndef X  ⇔  #if !defined(X)"],
+            points: ["常用於跨作業系統程式碼切換與除錯日誌開關。", "未被選中的區段在編譯前即被移除，不佔執行檔體積。"],
+            pitfall: "defined(...) 是前置處理運算子，只可用於 #if / #elif，非一般 C 執行期運算式。"
+          }
+        }
+      },
+
+      // ===================== P6: Arrays & Strings (Ch 9) =====================
+      {
+        id: "ar-1d2d", page: "array", chap: "Ch 9.1–9.3", level: "入門",
+        title: "一維與多維陣列", eng: "ARRAY / SORT / MATRIX",
+        summary: "連續記憶體區塊、初值設定、氣泡排序法，以及陣列傳入函數退化。",
+        equiv: "int a[3] = {0};（全部清零）  |  sizeof(a)/sizeof(a[0]) = 元素個數",
+        preview: `int a[4] = {23, 12, 42, 18};\nint len = (int)(sizeof(a) / sizeof(a[0]));`,
+        examples: {
+          basic: {
+            title: "陣列宣告、大小查詢與走訪", filename: "ch9_arr.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a[4] = {12, 23, 42, 18};\n    size_t len = sizeof(a) / sizeof(a[0]);\n    for (size_t i = 0; i < len; i++) printf("%d ", a[i]);\n    return 0;\n}`,
+            output: "12 23 42 18",
+            equiv: ["int a[] = {12, 23, 42, 18}; 可由初值自動推斷長度為 4。"],
+            points: ["索引由 0 到 len - 1，各元素在記憶體中緊密相鄰。", "只給部分初值時，其餘元素自動補 0。"],
+            pitfall: "C 不做執行期陣列邊界檢查，存取 a[4] 會越界讀寫。"
+          },
+          intermediate: {
+            title: "氣泡排序法（Bubble Sort）", filename: "ch9_bubble.c",
+            code: `#include <stdio.h>\n\nvoid bubble(int a[], int n) {\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++)\n            if (a[j] > a[j + 1]) {\n                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n            }\n}\n\nint main(void) {\n    int a[4] = {42, 18, 23, 12};\n    bubble(a, 4);\n    printf("%d %d %d %d\\n", a[0], a[1], a[2], a[3]);\n    return 0;\n}`,
+            output: "12 18 23 42",
+            equiv: ["參數 int a[]  ⇔  int *a（陣列傳入函數會退化為指標）。"],
+            points: ["相鄰元素比較交換，每輪將目前最大值推至尾端。", "傳遞陣列會傳遞首元素位址，函數內修改會影響原陣列。"],
+            pitfall: "進入函數後不可再用 sizeof(a)/sizeof(a[0]) 求長度，必須另外傳入 n。"
+          },
+          hard: {
+            title: "二維陣列列優先與函數傳遞", filename: "ch9_2d.c",
+            code: `#include <stdio.h>\n\nvoid print_mat(int r, const int m[][3]) {\n    for (int i = 0; i < r; i++) {\n        for (int j = 0; j < 3; j++) printf("%2d ", m[i][j]);\n        putchar('\\n');\n    }\n}\n\nint main(void) {\n    int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\n    print_mat(2, m);\n    return 0;\n}`,
+            output: " 1  2  3\n 4  5  6",
+            equiv: ["int m[][3]  ⇔  int (*m)[3]（指向含 3 個 int 陣列的指標）。"],
+            points: ["傳遞二維陣列時可省略第一維，但第二維（欄數 3）必須明確寫出。", "列優先（Row-major）儲存，循序走訪應外層 i、內層 j。"],
+            pitfall: "不要把 int m[2][3] 當成 int ** 傳遞，兩者記憶體佈局完全不同。"
+          }
+        }
+      },
+      {
+        id: "ar-str", page: "array", chap: "Ch 9.4–9.6", level: "進階",
+        title: "字串與字串陣列", eng: "C STRING / '\\0' / STRING ARRAY",
+        summary: "以 '\\0' 結尾的字元陣列、字串陣列與常用 string.h 函式。",
+        equiv: "char s[] = \"hi\";  ⇔  char s[] = {'h', 'i', '\\0'};",
+        preview: `char name[16] = "Mary";\nsize_t len = strlen(name);  // 4`,
+        examples: {
+          basic: {
+            title: "字串長度與字元比較", filename: "ch9_str.c",
+            code: `#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = "hello";\n    printf("strlen=%zu sizeof=%zu\\n", strlen(s), sizeof(s));\n    return 0;\n}`,
+            output: "strlen=5 sizeof=6",
+            equiv: ["char s[] = \"hello\";  ⇔  char s[6] = {'h','e','l','l','o','\\0'};"],
+            points: ["strlen 不計算結尾的 '\\0'；sizeof 包含結尾的 '\\0'。", "字元用單引號，字串用雙引號。"],
+            pitfall: "忘記預留 '\\0' 空間會導致 printf(\"%s\") 越界讀取。"
+          },
+          intermediate: {
+            title: "strcmp / snprintf 安全操作", filename: "ch9_strcmp.c",
+            code: `#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char buf[32];\n    snprintf(buf, sizeof(buf), "%s-%d", "ID", 7);\n    printf("eq=%d buf=%s\\n", strcmp(buf, "ID-7") == 0, buf);\n    return 0;\n}`,
+            output: "eq=1 buf=ID-7",
+            equiv: ["strcmp(a, b) == 0 代表相等；切勿寫 a == b（那是比較位址）。"],
+            points: ["snprintf 保證寫入長度不超過上限並自動補 '\\0'。", "strchr 可尋找字元第一次出現的指標位置。"],
+            pitfall: "strcpy / strcat 不做長度檢查，易引發緩衝區溢位。"
+          },
+          hard: {
+            title: "字串陣列 vs 指標陣列", filename: "ch9_strarr.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    char grid[3][10] = {"Red", "Green", "Blue"};\n    const char *ptrs[3] = {"Red", "Green", "Blue"};\n    printf("%s %s\\n", grid[1], ptrs[2]);\n    return 0;\n}`,
+            output: "Green Blue",
+            equiv: ["char grid[3][10] 可直接修改字元內容；const char *ptrs[3] 省空間但指向唯讀字面值。"],
+            points: ["二維字元陣列每一列寬度固定，適合需要修改的字串。", "指標陣列只存位址，字串長度不齊時較省記憶體。"],
+            pitfall: "不可修改字面值指標內容（如 ptrs[0][0] = 'r';），屬未定義行為。"
+          }
+        }
+      },
+
+      // ===================== P7: Pointers & Dynamic Memory (Ch 10, 14) =====================
+      {
+        id: "pt-basic", page: "pointer", chap: "Ch 10.1–10.3", level: "核心",
+        title: "指標基礎與傳址呼叫", eng: "& / * / CALL BY ADDRESS",
+        summary: "取址運算子 & 與依址取值運算子 *，透過指標在函數中修改外部變數。",
+        equiv: "int *ptr = &num;  |  *ptr = 20; ⇔ num = 20;",
+        preview: `int num = 20;\nint *ptr = &num;\n*ptr = 50;   // num 也變成 50`,
+        examples: {
+          basic: {
+            title: "指標宣告與型態重要性", filename: "ch10_basic.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int num = 20;\n    int *ptr = &num;\n    *ptr = 50;\n    printf("num=%d *ptr=%d addr=%p\\n", num, *ptr, (void *)ptr);\n    return 0;\n}`,
+            output: "num=50 *ptr=50 addr=0x7ffd...",
+            equiv: ["int *ptr;  ⇔  int* ptr;  ⇔  int * ptr;（星號屬於變數名稱，寫 int *a, b; 時只有 a 是指標！）。"],
+            points: ["指標所指型態決定解參考時讀取幾個位元組與如何解讀位元。", "印位址時用 %p 並轉型為 (void *)。"],
+            pitfall: "野指標（未初始化指標）不可解參考，應初始化為 NULL。"
+          },
+          intermediate: {
+            title: "傳遞指標到函數（swap）", filename: "ch10_swap.c",
+            code: `#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int t = *a; *a = *b; *b = t;\n}\n\nint main(void) {\n    int x = 3, y = 9;\n    swap(&x, &y);\n    printf("x=%d y=%d\\n", x, y);\n    return 0;\n}`,
+            output: "x=9 y=3",
+            equiv: ["透過指標可從函數「回傳多個結果」。"],
+            points: ["傳遞位址讓被呼叫函數直接讀寫呼叫端的變數記憶體。"],
+            pitfall: "切勿由函數回傳「區域變數」的位址（函數結束後 Stack 已釋放）。"
+          },
+          hard: {
+            title: "雙重指標（Pointer to Pointer）", filename: "ch10_pp.c",
+            code: `#include <stdio.h>\n#include <stdlib.h>\n\nvoid make_int(int **pp, int val) {\n    *pp = malloc(sizeof(**pp));\n    if (*pp) **pp = val;\n}\n\nint main(void) {\n    int *p = NULL;\n    make_int(&p, 99);\n    if (p) printf("%d\\n", *p);\n    free(p);\n    return 0;\n}`,
+            output: "99",
+            equiv: ["p 存 int 的位址；pp 存 p 的位址；**pp 才是最後的 int 值。"],
+            points: ["當函數需要改變呼叫端的指標指向（例如配置記憶體或修改鏈結串列頭）時使用。"],
+            pitfall: "呼叫前必須確保 **pp 前的 *pp 不為 NULL。"
+          }
+        }
+      },
+      {
+        id: "pt-arr-heap", page: "pointer", chap: "Ch 10.4–10.6、14", level: "核心",
+        title: "指標算術與動態記憶體配置", eng: "ARRAY EQUIV / MALLOC / FREE",
+        summary: "指標與陣列的等價變型，以及執行期 Heap 配置、重配置與釋放。",
+        equiv: "a[i]  ⇔  *(a + i)  ⇔  *(i + a)  ⇔  i[a]  |  &a[i]  ⇔  a + i",
+        preview: `int *buf = malloc(4 * sizeof(*buf));\nif (!buf) return 1;\nfree(buf); buf = NULL;`,
+        examples: {
+          basic: {
+            title: "陣列與指標四種等價寫法", filename: "ch10_equiv.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    int a[3] = {10, 20, 30};\n    int *p = a;\n    printf("%d %d %d %d\\n", a[2], *(a + 2), *(p + 2), 2[a]);\n    return 0;\n}`,
+            output: "30 30 30 30",
+            equiv: ["a[i] 完全等價於 *(a + i)，因加法交換律也等價於 *(i + a) 與 i[a]。"],
+            points: ["p + 1 實際增加的是 sizeof(*p) 位元組。", "陣列名稱 a 是指標常數（不可寫 a++），而 p 是指標變數（可寫 p++）。"],
+            pitfall: "雖然 2[a] 合法但可讀性差，正式專案應寫 a[2]。"
+          },
+          intermediate: {
+            title: "malloc / calloc / free 配對", filename: "ch14_malloc.c",
+            code: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *buf = calloc(4, sizeof(*buf));\n    if (!buf) return 1;\n    buf[2] = 77;\n    printf("%d %d\\n", buf[0], buf[2]);\n    free(buf);\n    buf = NULL;\n    return 0;\n}`,
+            output: "0 77",
+            equiv: ["calloc(n, sz)  ≈  malloc(n * sz) + memset(ptr, 0, n * sz)。"],
+            points: ["malloc 不保證清零；calloc 會將配置區間初始化為 0。", "free 後設為 NULL 可防止懸空指標與 Double Free。"],
+            pitfall: "忘記 free 會造成記憶體洩漏（Memory Leak）。"
+          },
+          hard: {
+            title: "realloc 安全擴容與鏈結節點概念", filename: "ch14_realloc.c",
+            code: `#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *p = malloc(2 * sizeof(*p));\n    if (!p) return 1;\n    p[0] = 11; p[1] = 22;\n    int *tmp = realloc(p, 4 * sizeof(*p));\n    if (!tmp) { free(p); return 1; }\n    p = tmp; p[3] = 44;\n    printf("%d %d\\n", p[0], p[3]);\n    free(p);\n    return 0;\n}`,
+            output: "11 44",
+            equiv: ["務必以暫存指標 tmp 接收 realloc 回傳值。"],
+            points: ["realloc 若無法原地擴充會配置新區間、搬移資料並釋放舊區間。", "動態配置是實作鏈結串列（Node *next）與二元樹的基礎。"],
+            pitfall: "直接寫 p = realloc(p, sz); 若失敗回傳 NULL 會遺失原指標造成洩漏。"
+          }
+        }
+      },
+
+      // ===================== P8: Struct, Enum, Union, File I/O (Ch 11–12) =====================
+      {
+        id: "st-struct-enum", page: "struct", chap: "Ch 11、13", level: "進階",
+        title: "struct / typedef / enum / union", eng: "STRUCT / TYPEDEF / ENUM / UNION",
+        summary: "自訂複合資料型態、型態別名、列舉常數、共用體與位元欄位。",
+        equiv: "ptr->field  ⇔  (*ptr).field  |  typedef struct data SCORE;",
+        preview: `typedef struct { char name[16]; int math; } Score;\nenum Color { RED = 0, GREEN = 1, BLUE = 2 };`,
+        examples: {
+          basic: {
+            title: "struct、typedef 與箭頭運算子", filename: "ch11_typedef.c",
+            code: `#include <stdio.h>\n\ntypedef struct data {\n    char name[12];\n    int math;\n} SCORE;\n\nint main(void) {\n    SCORE s1 = {"Jenny", 74};\n    SCORE *p = &s1;\n    printf("%s: %d\\n", p->name, (*p).math);\n    return 0;\n}`,
+            output: "Jenny: 74",
+            equiv: ["p->math  ⇔  (*p).math", "有 typedef 後可直接寫 SCORE s1; 不必重複寫 struct data s1;。"],
+            points: ["同型別結構體變數可直接設值 s2 = s1;，但不可用 == 比較。", "大結構體傳入函數建議傳指標以省複製成本。"],
+            pitfall: "結構體定義末尾的右大括號後「必須加分號 ;」。"
+          },
+          intermediate: {
+            title: "enum 列舉型態與可攜性", filename: "ch11_enum.c",
+            code: `#include <stdio.h>\n\nenum color { red, green = 20, blue };\n\nint main(void) {\n    enum color shirt = blue;\n    printf("red=%d green=%d shirt=%d\\n", red, green, shirt);\n    return 0;\n}`,
+            output: "red=0 green=20 shirt=21",
+            equiv: ["未賦值的列舉常數會自動接續前一項 +1（blue 自動為 21）。"],
+            points: ["enum 成員為不可變的整數常數，不能寫 red = 12;。", "提升程式可讀性並常與 switch-case 搭配。"],
+            pitfall: "為維持可攜性，請將列舉變數設為已定義的列舉常數，避免隨意塞入超出範圍的整數。"
+          },
+          hard: {
+            title: "位元欄位（Bit-field）與 union 共用體", filename: "ch11_bitfield.c",
+            code: `#include <stdio.h>\n\nstruct status {\n    unsigned sex:1;\n    unsigned marriage:1;\n    unsigned age:7;\n};\n\nunion Val { int i; float f; };\n\nint main(void) {\n    struct status tom = {1, 0, 21};\n    union Val v; v.i = 65;\n    printf("age=%u sizeof(union)=%zu\\n", tom.age, sizeof(v));\n    return 0;\n}`,
+            output: "age=21 sizeof(union)=4",
+            equiv: ["struct 各欄位擁有獨立空間；union 所有成員共用同一塊記憶體（大小為最大成員）。"],
+            points: ["位元欄位適合極度節省空間的旗標結構（如 age 佔 7 bits 可存 0~127）。"],
+            pitfall: "結構體因對齊（Padding）可能比各欄位加總更大；不可對位元欄位取址 (&tom.age)。"
+          }
+        }
+      },
+      {
+        id: "st-file", page: "struct", chap: "Ch 12", level: "進階",
+        title: "緩衝檔案與無緩衝檔案 I/O", eng: "FOPEN / FREAD / OPEN",
+        summary: "標準緩衝文字/二進位檔處理，以及 POSIX 低階無緩衝檔案模式。",
+        equiv: "\"r\" 唯讀 | \"w\" 覆寫 | \"a\" 附加 | 加 b 為二進位模式（\"rb\" / \"wb\"）",
+        preview: `FILE *fp = fopen("data.txt", "w");\nif (!fp) return 1;\nfprintf(fp, "hello\\n");\nfclose(fp);`,
+        examples: {
+          basic: {
+            title: "文字檔寫入與逐行讀取", filename: "ch12_txt.c",
+            code: `#include <stdio.h>\n\nint main(void) {\n    FILE *fp = fopen("note.txt", "w");\n    if (!fp) { perror("fopen"); return 1; }\n    fprintf(fp, "score=%d\\n", 95);\n    fclose(fp);\n    return 0;\n}`,
+            output: "建立 note.txt 並寫入 score=95",
+            equiv: ["讀檔迴圈：while (fgets(line, sizeof(line), fp) != NULL)"],
+            points: ["務必檢查 fopen 回傳是否為 NULL。", "fclose 會刷寫（flush）緩衝區並釋放系統資源。"],
+            pitfall: "不要寫 while (!feof(fp)) 作為讀檔主迴圈，容易多讀一次最後一筆。"
+          },
+          intermediate: {
+            title: "二進位檔 fwrite / fread", filename: "ch12_bin.c",
+            code: `#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t arr[3] = {100, 200, 300};\n    FILE *fp = fopen("num.bin", "wb");\n    if (!fp) return 1;\n    fwrite(arr, sizeof(arr[0]), 3, fp);\n    fclose(fp);\n    return 0;\n}`,
+            output: "寫入 12 bytes 至 num.bin",
+            equiv: ["二進位儲存整數通常比文字檔更省空間且不需轉字元解析。"],
+            points: ["fwrite/fread 回傳實際處理的元素數量。", "Windows 下讀寫二進位檔必加 b，避免換行符號轉換破壞資料。"],
+            pitfall: "不同 CPU 架構可能有 Endianness（位元組序）差異。"
+          },
+          hard: {
+            title: "無緩衝低階檔案模式對照（open）", filename: "ch12_low.c",
+            code: `// POSIX / <fcntl.h> 無緩衝檔案開啟模式對照：\n// O_RDONLY  只供讀取\n// O_WRONLY  只供寫入\n// O_RDWR    可讀可寫\n// O_CREAT   檔案不存在時建立新檔\n// O_APPEND  附加於檔尾不覆蓋\n// 範例：int fd = open("a.bin", O_WRONLY | O_CREAT, 0644);`,
+            output: "(概念對照：使用系統呼叫檔案描述子 fd)",
+            equiv: ["O_RDONLY / O_WRONLY / O_RDWR  分別對應  \"r\" / \"w\" / \"r+\"。"],
+            points: ["open() 回傳整數檔案描述子（fd），失敗回傳 -1。", "搭配 read() / write() / close()，無標準庫緩衝層，適合系統程式。"],
+            pitfall: "跨平台應用程式建議優先使用標準 <stdio.h> 的 fopen 系列。"
+          }
+        }
+      }
+    ];
+
+    // All 32 ANSI C keywords + modern C99/C11 additions (from Ch 2.3.2)
+    const KEYWORDS = [
+      { w: "auto",     c: "儲存", d: "自動（區域）變數儲存類別，預設省略" },
+      { w: "break",    c: "流程", d: "跳離最內層迴圈或 switch-case" },
+      { w: "case",     c: "流程", d: "switch 的條件分支標籤" },
+      { w: "char",     c: "型態", d: "字元型態（1 byte）" },
+      { w: "const",    c: "修飾", d: "宣告唯讀常數，不可修改" },
+      { w: "continue", c: "流程", d: "跳過迴圈本輪剩餘語句，進入下一輪" },
+      { w: "default",  c: "流程", d: "switch 無符合 case 時的預設分支" },
+      { w: "do",       c: "流程", d: "do-while 後測迴圈開頭" },
+      { w: "double",   c: "型態", d: "倍精度浮點數（常見 8 bytes）" },
+      { w: "else",     c: "流程", d: "if 條件不成立時的替代分支" },
+      { w: "enum",     c: "型態", d: "列舉型態，定義具名整數常數" },
+      { w: "extern",   c: "儲存", d: "宣告定義於其他檔案或區塊的外部變數/函數" },
+      { w: "float",    c: "型態", d: "單精度浮點數（常見 4 bytes）" },
+      { w: "for",      c: "流程", d: "計次/結構化迴圈" },
+      { w: "goto",     c: "流程", d: "無條件跳至指定標籤（實務少用）" },
+      { w: "if",       c: "流程", d: "條件判斷分支" },
+      { w: "int",      c: "型態", d: "整數型態（常見 4 bytes）" },
+      { w: "long",     c: "型態", d: "長整數修飾子（long / long long）" },
+      { w: "register", c: "儲存", d: "建議編譯器將變數存放於 CPU 暫存器" },
+      { w: "return",   c: "流程", d: "結束函數並回傳結果" },
+      { w: "short",    c: "型態", d: "短整數修飾子（常見 2 bytes）" },
+      { w: "signed",   c: "修飾", d: "有號數值（預設）" },
+      { w: "sizeof",   c: "運算", d: "查詢型態或物件佔用位元組數" },
+      { w: "static",   c: "儲存", d: "靜態變數（延長生命週期／限制檔案可視範圍）" },
+      { w: "struct",   c: "型態", d: "結構體，組合不同型態欄位" },
+      { w: "switch",   c: "流程", d: "多重整數/字元分支" },
+      { w: "typedef",  c: "型態", d: "為既有資料型態建立別名" },
+      { w: "union",    c: "型態", d: "共用體，所有成員共用同一記憶體" },
+      { w: "unsigned", c: "修飾", d: "無號數值（只表示非負整數）" },
+      { w: "void",     c: "型態", d: "無型態／無回傳值／無參數" },
+      { w: "volatile", c: "修飾", d: "防止編譯器對硬體暫存器或中斷變數過度最佳化" },
+      { w: "while",    c: "流程", d: "前測迴圈" },
+      { w: "_Bool",    c: "C99",  d: "布林型態（引入 <stdbool.h> 可寫 bool/true/false）" },
+      { w: "inline",   c: "C99",  d: "建議編譯器進行內嵌展開" },
+      { w: "restrict", c: "C99",  d: "提示指標為唯一存取該記憶體的管道" }
+    ];
+
+    const KW_DEMOS = {
+      auto: {
+        file: "kw_auto.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    auto int x = 10;\n    printf("x = %d\\n", x);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "x = 10",
+        note: "函式內的區域變數預設即為 auto，離開區塊時自動釋放，實務上幾乎皆省略不寫。"
+      },
+      break: {
+        file: "kw_break.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int target = 0;\n    scanf("%d", &target);\n    for (int i = 1; i <= 5; i++) {\n        if (i == target) break;\n        printf("%d ", i);\n    }\n    printf("\\n");\n    return 0;\n}`,
+        input: "3",
+        output: "1 2 ",
+        note: "立即跳離最內層迴圈或 switch-case；不會跳出外層迴圈。"
+      },
+      case: {
+        file: "kw_case.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    scanf("%d", &n);\n    switch (n) {\n        case 1: puts("First"); break;\n        case 2: puts("Second"); break;\n        default: puts("Other");\n    }\n    return 0;\n}`,
+        input: "2",
+        output: "Second",
+        note: "case 後方必須是整數或字元常數運算式，並建議以 break 結尾。"
+      },
+      char: {
+        file: "kw_char.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    char ch = ' ';\n    scanf(" %c", &ch);\n    printf("char=%c ASCII=%d\\n", ch, ch);\n    return 0;\n}`,
+        input: "A",
+        output: "char=A ASCII=65",
+        note: "佔 1 byte，可儲存單一 ASCII 字元或小範圍整數。"
+      },
+      const: {
+        file: "kw_const.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    const double PI = 3.14159;\n    double r = 0.0;\n    scanf("%lf", &r);\n    printf("area=%.2f\\n", PI * r * r);\n    return 0;\n}`,
+        input: "2",
+        output: "area=12.57",
+        note: "宣告為唯讀變數，編譯期會禁止對其重新賦值。"
+      },
+      continue: {
+        file: "kw_continue.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int skip = 0;\n    scanf("%d", &skip);\n    for (int i = 1; i <= 5; i++) {\n        if (i == skip) continue;\n        printf("%d ", i);\n    }\n    return 0;\n}`,
+        input: "3",
+        output: "1 2 4 5 ",
+        note: "跳過本輪迴圈剩餘敘述，直接進入下一輪條件判斷（for 會先執行 step）。"
+      },
+      default: {
+        file: "kw_default.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int code = 0;\n    scanf("%d", &code);\n    switch (code) {\n        case 200: puts("OK"); break;\n        default:  puts("Unknown"); break;\n    }\n    return 0;\n}`,
+        input: "404",
+        output: "Unknown",
+        note: "當所有 case 皆未符合時執行，用來捕捉未預期狀態。"
+      },
+      do: {
+        file: "kw_do.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    do {\n        scanf("%d", &n);\n    } while (n <= 0);\n    printf("valid=%d\\n", n);\n    return 0;\n}`,
+        input: "-5\n8",
+        output: "valid=8",
+        note: "搭配 while 構成後測迴圈，保證主體至少執行一次，結尾必加分號。"
+      },
+      double: {
+        file: "kw_double.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    double x = 0.0;\n    scanf("%lf", &x);\n    printf("%.6f (size=%zu)\\n", x / 3.0, sizeof(x));\n    return 0;\n}`,
+        input: "10",
+        output: "3.333333 (size=8)",
+        note: "倍精度浮點數（常見 8 bytes），scanf 讀入必須使用 %lf。"
+      },
+      else: {
+        file: "kw_else.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int score = 0;\n    scanf("%d", &score);\n    if (score >= 60) {\n        puts("PASS");\n    } else {\n        puts("FAIL");\n    }\n    return 0;\n}`,
+        input: "55",
+        output: "FAIL",
+        note: "當前面對應的 if 條件不成立時執行，無大括號時會與最近的 if 配對。"
+      },
+      enum: {
+        file: "kw_enum.c",
+        code: `#include <stdio.h>\n\nenum Day { SUN, MON, TUE, WED };\n\nint main(void) {\n    enum Day d = TUE;\n    printf("MON=%d, d=%d\\n", MON, d);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "MON=1, d=2",
+        note: "以具名整數常數取代魔術數字，預設自 0 開始依序遞增。"
+      },
+      extern: {
+        file: "kw_extern.c",
+        code: `#include <stdio.h>\n\nint g_count = 42; // 實際定義\nextern int g_count; // 宣告引用（常見於另一 .c 檔）\n\nint main(void) {\n    printf("g_count = %d\\n", g_count);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "g_count = 42",
+        note: "在多檔編譯時宣告某個全域變數或函數定義在其他原始檔中，不額外配置記憶體。"
+      },
+      float: {
+        file: "kw_float.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    float f = 0.0f;\n    scanf("%f", &f);\n    printf("%.2f (size=%zu)\\n", f * 1.5f, sizeof(f));\n    return 0;\n}`,
+        input: "4.2",
+        output: "6.30 (size=4)",
+        note: "單精度浮點數（常見 4 bytes），常數建議加 f 後綴（如 1.5f）。"
+      },
+      for: {
+        file: "kw_for.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int n = 0, sum = 0;\n    scanf("%d", &n);\n    for (int i = 1; i <= n; i++) sum += i;\n    printf("sum=%d\\n", sum);\n    return 0;\n}`,
+        input: "10",
+        output: "sum=55",
+        note: "將初值、條件、步進集中寫於表頭，最適合已知次數的重複執行。"
+      },
+      goto: {
+        file: "kw_goto.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int x = 0;\n    scanf("%d", &x);\n    if (x < 0) goto err;\n    printf("ok=%d\\n", x);\n    return 0;\nerr:\n    puts("negative value");\n    return 1;\n}`,
+        input: "-1",
+        output: "negative value",
+        note: "無條件跳轉至同函式內的標籤；僅建議用於統一錯誤清理，避免濫用破壞流程。"
+      },
+      if: {
+        file: "kw_if.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    scanf("%d", &n);\n    if (n % 2 == 0) puts("Even");\n    return 0;\n}`,
+        input: "8",
+        output: "Even",
+        note: "條件為非 0（true）時執行分支，0（false）時跳過。"
+      },
+      int: {
+        file: "kw_int.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int a = 0, b = 0;\n    scanf("%d %d", &a, &b);\n    printf("%d + %d = %d\\n", a, b, a + b);\n    return 0;\n}`,
+        input: "7 13",
+        output: "7 + 13 = 20",
+        note: "最基本的有號整數型態，現代 32/64 位元平台常見為 4 bytes。"
+      },
+      long: {
+        file: "kw_long.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    long long n = 0;\n    scanf("%lld", &n);\n    printf("n*n=%lld\\n", n * n);\n    return 0;\n}`,
+        input: "100000",
+        output: "n*n=10000000000",
+        note: "擴充整數值域；處理超過 21 億的大整數時使用 long long（%lld）。"
+      },
+      register: {
+        file: "kw_register.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    register int i;\n    int sum = 0;\n    for (i = 1; i <= 5; i++) sum += i;\n    printf("sum=%d\\n", sum);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "sum=15",
+        note: "提示編譯器將高頻變數放進暫存器；對 register 變數不可使用 & 取址。"
+      },
+      return: {
+        file: "kw_return.c",
+        code: `#include <stdio.h>\n\nint square(int x) {\n    return x * x;\n}\n\nint main(void) {\n    int n = 0;\n    scanf("%d", &n);\n    printf("%d\\n", square(n));\n    return 0;\n}`,
+        input: "6",
+        output: "36",
+        note: "結束目前函數並將結果回傳給呼叫者；在 main 中 return 0 表示正常結束。"
+      },
+      short: {
+        file: "kw_short.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    short s = 32000;\n    printf("s=%hd size=%zu\\n", s, sizeof(s));\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "s=32000 size=2",
+        note: "短整數（常見 2 bytes，-32768 ~ 32767），格式碼為 %hd。"
+      },
+      signed: {
+        file: "kw_signed.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    signed char sc = -10;\n    printf("sc=%d\\n", sc);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "sc=-10",
+        note: "明確表示型態可儲存負值；對 int 而言預設即為 signed。"
+      },
+      sizeof: {
+        file: "kw_sizeof.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int arr[5] = {0};\n    printf("bytes=%zu, count=%zu\\n",\n           sizeof(arr), sizeof(arr) / sizeof(arr[0]));\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "bytes=20, count=5",
+        note: "編譯期運算子（回傳 size_t），查詢型態或物件佔用位元組，格式碼使用 %zu。"
+      },
+      static: {
+        file: "kw_static.c",
+        code: `#include <stdio.h>\n\nvoid hit(void) {\n    static int count = 0;\n    printf("%d ", ++count);\n}\n\nint main(void) {\n    hit(); hit(); hit();\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "1 2 3 ",
+        note: "修飾區域變數時只初始化一次且保留數值；修飾全域/函數時將可視範圍限制於目前 .c 檔。"
+      },
+      struct: {
+        file: "kw_struct.c",
+        code: `#include <stdio.h>\n\nstruct Student {\n    char name[16];\n    int score;\n};\n\nint main(void) {\n    struct Student s;\n    scanf("%15s %d", s.name, &s.score);\n    printf("%s -> %d\\n", s.name, s.score);\n    return 0;\n}`,
+        input: "Amy 92",
+        output: "Amy -> 92",
+        note: "將不同型態的相關資料封裝為單一型別，定義結尾右大括號後必加分號。"
+      },
+      switch: {
+        file: "kw_switch.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    char op = ' ';\n    scanf(" %c", &op);\n    switch (op) {\n        case '+': puts("Add"); break;\n        case '-': puts("Sub"); break;\n        default:  puts("Other"); break;\n    }\n    return 0;\n}`,
+        input: "+",
+        output: "Add",
+        note: "對整數、字元或 enum 做多重分支派發，比長串 if-else-if 更清晰。"
+      },
+      typedef: {
+        file: "kw_typedef.c",
+        code: `#include <stdio.h>\n\ntypedef unsigned long ulong;\ntypedef struct { int x, y; } Point;\n\nint main(void) {\n    Point p = {3, 4};\n    ulong v = 100UL;\n    printf("(%d,%d) %lu\\n", p.x, p.y, v);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "(3,4) 100",
+        note: "為既有型別建立可讀性更高的新名稱，常用於簡化 struct 宣告。"
+      },
+      union: {
+        file: "kw_union.c",
+        code: `#include <stdio.h>\n\nunion Data {\n    int i;\n    float f;\n};\n\nint main(void) {\n    union Data d;\n    d.i = 123;\n    printf("d.i=%d size=%zu\\n", d.i, sizeof(d));\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "d.i=123 size=4",
+        note: "所有成員共用同一塊記憶體，總大小等於最大成員（含對齊），同時只有一個成員有效。"
+      },
+      unsigned: {
+        file: "kw_unsigned.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    unsigned int u = 0;\n    scanf("%u", &u);\n    printf("u=%u\\n", u);\n    return 0;\n}`,
+        input: "4000000000",
+        output: "u=4000000000",
+        note: "只儲存非負整數，將符號位釋放給數值使用，上限加倍，格式碼為 %u。"
+      },
+      void: {
+        file: "kw_void.c",
+        code: `#include <stdio.h>\n\nvoid greet(void) {\n    puts("Hello!");\n}\n\nint main(void) {\n    greet();\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "Hello!",
+        note: "用於表示函數無回傳值、無參數，或宣告泛型指標 void *。"
+      },
+      volatile: {
+        file: "kw_volatile.c",
+        code: `#include <stdio.h>\n\nvolatile int ready = 1; // 可能由硬體/中斷更改\n\nint main(void) {\n    while (!ready) {}\n    puts("device ready");\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "device ready",
+        note: "告知編譯器不要把此變數快取在暫存器中最佳化掉，每次存取都必須讀寫記憶體。"
+      },
+      while: {
+        file: "kw_while.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int n = 0;\n    scanf("%d", &n);\n    while (n > 0) {\n        printf("%d ", n);\n        n--;\n    }\n    return 0;\n}`,
+        input: "3",
+        output: "3 2 1 ",
+        note: "前測迴圈，進入前先檢查條件；條件一開始就為假則一次都不執行。"
+      },
+      _Bool: {
+        file: "kw_bool.c",
+        code: `#include <stdio.h>\n#include <stdbool.h>\n\nint main(void) {\n    bool ok = true; // 等同 _Bool ok = 1;\n    printf("ok=%d\\n", ok);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "ok=1",
+        note: "C99 引入的布林型態，任何非 0 值存入後都會正規化為 1；引入 <stdbool.h> 可用 bool/true/false。"
+      },
+      inline: {
+        file: "kw_inline.c",
+        code: `#include <stdio.h>\n\nstatic inline int dbl(int x) {\n    return x * 2;\n}\n\nint main(void) {\n    printf("%d\\n", dbl(21));\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "42",
+        note: "建議編譯器將簡短函數直接內嵌展開於呼叫處，減少函數呼叫開銷並保留型別檢查。"
+      },
+      restrict: {
+        file: "kw_restrict.c",
+        code: `#include <stdio.h>\n\nvoid add_arr(int n, int *restrict dst, const int *restrict src) {\n    for (int i = 0; i < n; i++) dst[i] += src[i];\n}\n\nint main(void) {\n    int a[3] = {1, 2, 3}, b[3] = {4, 5, 6};\n    add_arr(3, a, b);\n    printf("%d %d %d\\n", a[0], a[1], a[2]);\n    return 0;\n}`,
+        input: "（無需輸入）",
+        output: "5 7 9",
+        note: "C99 指標修飾子，向編譯器保證 dst 與 src 指向的記憶體區塊不重疊，以利產生更快的最佳化指令。"
+      }
+    };
+
+    const STD_FUNCS = [
+      {
+        header: "<stdio.h>",
+        cat: "標準輸入輸出",
+        funcs: ["printf / scanf", "puts / fgets", "getchar / putchar", "fopen / fclose", "fprintf / fscanf", "fread / fwrite", "sscanf / sprintf", "perror"],
+        summary: "格式化輸出入、字元/字串讀寫、緩衝檔案處理"
+      },
+      {
+        header: "<stdlib.h>",
+        cat: "通用工具與記憶體",
+        funcs: ["malloc / calloc / realloc / free", "atoi / atol / atof", "strtol / strtod", "abs / div", "rand / srand", "qsort", "exit / system"],
+        summary: "動態記憶體配置、字串轉數值、亂數、排序與系統控制"
+      },
+      {
+        header: "<string.h>",
+        cat: "字串與記憶體區塊",
+        funcs: ["strlen", "strcmp / strncmp", "strcpy / strncpy", "strcat / strncat", "strchr / strstr", "memcpy / memmove", "memset"],
+        summary: "字串長度、比較、複製、串接、搜尋與位元組區塊操作"
+      },
+      {
+        header: "<ctype.h>",
+        cat: "字元分類與轉換",
+        funcs: ["isalpha / isdigit", "isalnum / isspace", "isupper / islower", "toupper / tolower", "ispunct / isprint"],
+        summary: "判斷字元種類與英文字母大小寫轉換"
+      },
+      {
+        header: "<math.h>",
+        cat: "數學函數（連結加 -lm）",
+        funcs: ["sqrt / pow", "fabs / fmod", "ceil / floor", "sin / cos / tan", "log / log10 / exp"],
+        summary: "三角函數、指數對數、次方開根號與取整函數"
+      },
+      {
+        header: "<time.h>",
+        cat: "時間與計時",
+        funcs: ["time", "clock", "difftime", "localtime / strftime"],
+        summary: "取得系統時間戳記、計算程式執行耗時與格式化日期"
+      }
+    ];
+
+    const STD_DEMOS = {
+      "<stdio.h>": {
+        file: "stdio_demo.c",
+        desc: "標準輸入輸出標頭檔：最常用於終端機 I/O 與文字／二進位檔案操作。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    char name[32];
+    int score;
+    printf("輸入姓名與分數: ");
+    if (scanf("%31s %d", name, &score) == 2) {
+        printf("學生: %s | 分數: %d\\n", name, score);
+    }
+    return 0;
+}`,
+        input: "Alice 92",
+        output: "輸入姓名與分數: 學生: Alice | 分數: 92",
+        note: "scanf 回傳「成功讀取的項目數」，檢查回傳值能避免輸入錯誤時讀到未初始化變數。"
+      },
+      "printf / scanf": {
+        file: "printf_scanf.c",
+        desc: "格式化輸出與輸入，格式碼與變數型態必須嚴格對應。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    int a;
+    double b;
+    scanf("%d %lf", &a, &b);
+    printf("整數=%04d, 浮點=%.2f\\n", a, b);
+    return 0;
+}`,
+        input: "7 3.14159",
+        output: "整數=0007, 浮點=3.14",
+        note: "scanf 讀 double 一定要用 %lf；printf 輸出 float 或 double 皆用 %f。"
+      },
+      "puts / fgets": {
+        file: "puts_fgets.c",
+        desc: "安全讀取含空白的整行字串，取代已棄用的 gets()。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char line[64];
+    if (fgets(line, sizeof(line), stdin)) {
+        line[strcspn(line, "\\n")] = '\\0'; // 去除換行
+        puts(line);
+    }
+    return 0;
+}`,
+        input: "Hello C World",
+        output: "Hello C World",
+        note: "fgets 會把換行字元 '\\n' 一併存進緩衝區，常用 strcspn(line, \"\\n\") 移除。"
+      },
+      "getchar / putchar": {
+        file: "char_io.c",
+        desc: "單一字元輸入與輸出，回傳型態為 int（才能容納 EOF = -1）。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    int ch = getchar();
+    if (ch != EOF) {
+        putchar(ch);
+        printf(" (ASCII=%d)\\n", ch);
+    }
+    return 0;
+}`,
+        input: "A",
+        output: "A (ASCII=65)",
+        note: "請用 int 接收 getchar()，不要用 char，以免無法正確判斷 EOF。"
+      },
+      "fopen / fclose": {
+        file: "file_open.c",
+        desc: "開啟與關閉檔案，模式有 r/w/a 與二進位 rb/wb/ab。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    FILE *fp = fopen("note.txt", "w");
+    if (!fp) {
+        perror("fopen");
+        return 1;
+    }
+    fputs("C file I/O OK\\n", fp);
+    fclose(fp);
+    puts("寫入完成");
+    return 0;
+}`,
+        input: "(無鍵盤輸入)",
+        output: "寫入完成",
+        note: "每次 fopen() 後務必檢查是否為 NULL，結束前呼叫 fclose() 避免資料遺失。"
+      },
+      "fprintf / fscanf": {
+        file: "file_fmt.c",
+        desc: "對檔案進行格式化讀寫，用法與 printf/scanf 幾乎相同，只在最前面多一個 FILE*。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    FILE *fp = fopen("data.txt", "w+");
+    if (!fp) return 1;
+    fprintf(fp, "score %d\\n", 88);
+    rewind(fp);
+    char key[16]; int val;
+    fscanf(fp, "%15s %d", key, &val);
+    printf("%s = %d\\n", key, val);
+    fclose(fp);
+    return 0;
+}`,
+        input: "(無鍵盤輸入)",
+        output: "score = 88",
+        note: "w+ 讀寫完要 rewind(fp) 或 fseek 回到檔頭，才能從頭讀回剛寫入的內容。"
+      },
+      "fread / fwrite": {
+        file: "binary_io.c",
+        desc: "以資料區塊方式讀寫二進位檔案，效率高於逐字元讀寫。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    int out[3] = {10, 20, 30}, in[3] = {0};
+    FILE *fp = fopen("nums.bin", "wb+");
+    if (!fp) return 1;
+    fwrite(out, sizeof(int), 3, fp);
+    rewind(fp);
+    size_t n = fread(in, sizeof(int), 3, fp);
+    printf("讀回 %zu 筆: %d %d %d\\n", n, in[0], in[1], in[2]);
+    fclose(fp);
+    return 0;
+}`,
+        input: "(無鍵盤輸入)",
+        output: "讀回 3 筆: 10 20 30",
+        note: "二進位模式必須加 \"b\"（如 rb/wb），避免 Windows 自動轉換換行字元。"
+      },
+      "sscanf / sprintf": {
+        file: "str_fmt.c",
+        desc: "從字串解析資料（sscanf），或將資料格式化寫入字元陣列（snprintf/sprintf）。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    const char *raw = "2026-12-20";
+    int y, m, d;
+    char buf[64];
+    sscanf(raw, "%d-%d-%d", &y, &m, &d);
+    snprintf(buf, sizeof(buf), "%d/%02d/%02d", y, m, d);
+    puts(buf);
+    return 0;
+}`,
+        input: "(解析字串 2026-12-20)",
+        output: "2026/12/20",
+        note: "實務上優先用 snprintf(buf, sizeof(buf), ...) 防止緩衝區溢位。"
+      },
+      "perror": {
+        file: "perror_demo.c",
+        desc: "將系統錯誤碼 errno 對應的錯誤訊息印到 stderr。",
+        code: `#include <stdio.h>
+
+int main(void) {
+    FILE *fp = fopen("not_exist.txt", "r");
+    if (!fp) {
+        perror("開檔失敗");
+        return 1;
+    }
+    fclose(fp);
+    return 0;
+}`,
+        input: "(無)",
+        output: "開檔失敗: No such file or directory",
+        note: "perror 會自動在自訂前綴後加上冒號與具體系統錯誤原因。"
+      },
+      "<stdlib.h>": {
+        header: true,
+        file: "stdlib_demo.c",
+        desc: "標準通用函式庫：包含動態記憶體管理、數值轉換、亂數、qsort 排序等。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *arr = calloc(n, sizeof(int));
+    if (!arr) return 1;
+    arr[0] = atoi("42");
+    arr[1] = abs(-9);
+    printf("arr[0]=%d, arr[1]=%d, arr[2]=%d\\n", arr[0], arr[1], arr[2]);
+    free(arr);
+    arr = NULL;
+    return 0;
+}`,
+        input: "(無)",
+        output: "arr[0]=42, arr[1]=9, arr[2]=0",
+        note: "calloc 會將配置記憶體清零；malloc 不會清零，使用前必須自行初始化。"
+      },
+      "malloc / calloc / realloc / free": {
+        file: "heap_alloc.c",
+        desc: "在 Heap 區動態配置、清零、調整大小與釋放記憶體。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int *p = malloc(3 * sizeof(int));
+    if (!p) return 1;
+    p[0] = 5; p[1] = 10; p[2] = 15;
+    int *tmp = realloc(p, 5 * sizeof(int));
+    if (!tmp) { free(p); return 1; }
+    p = tmp; p[3] = 20; p[4] = 25;
+    printf("%d %d %d\\n", p[0], p[2], p[4]);
+    free(p);
+    p = NULL;
+    return 0;
+}`,
+        input: "(無)",
+        output: "5 15 25",
+        note: "realloc 一定要先接暫存指標 tmp，失敗時才不會把原指標覆蓋成 NULL 造成記憶體洩漏。"
+      },
+      "atoi / atol / atof": {
+        file: "ato_demo.c",
+        desc: "快速將字串轉換為 int、long、double。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    printf("int   = %d\\n", atoi("123"));
+    printf("long  = %ld\\n", atol("987654"));
+    printf("float = %.2f\\n", atof("3.1415"));
+    return 0;
+}`,
+        input: "(無)",
+        output: "int   = 123\nlong  = 987654\nfloat = 3.14",
+        note: "atoi 遇到非法字串會靜默回傳 0 且無法區分錯誤，正式程式建議用 strtol。"
+      },
+      "strtol / strtod": {
+        file: "strtol_demo.c",
+        desc: "可指定基底（2～36）並偵測錯誤位置的字串轉數值函數。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    char *end = NULL;
+    long v1 = strtol("10110", &end, 2);   // 2進位
+    long v2 = strtol("FF", &end, 16);     // 16進位
+    printf("10110(2)=%ld, FF(16)=%ld\\n", v1, v2);
+    return 0;
+}`,
+        input: "(無)",
+        output: "10110(2)=22, FF(16)=255",
+        note: "第 3 個參數 base 設為 0 時，會自動依 0x/0 前綴判斷進位。"
+      },
+      "abs / div": {
+        file: "abs_div.c",
+        desc: "整數絕對值 abs()，以及一次算出商與餘數的 div()。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    div_t r = div(17, 5);
+    printf("abs(-12)=%d\\n", abs(-12));
+    printf("17/5 商=%d 餘=%d\\n", r.quot, r.rem);
+    return 0;
+}`,
+        input: "(無)",
+        output: "abs(-12)=12\n17/5 商=3 餘=2",
+        note: "浮點數絕對值要用 <math.h> 的 fabs()，不可用 abs()。"
+      },
+      "rand / srand": {
+        file: "rand_demo.c",
+        desc: "產生虛擬亂數，通常搭配 time(NULL) 當作隨機種子。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int main(void) {
+    srand((unsigned)time(NULL));
+    for (int i = 0; i < 4; i++) {
+        printf("%d ", rand() % 100 + 1); // 1~100
+    }
+    putchar('\\n');
+    return 0;
+}`,
+        input: "(無)",
+        output: "42 17 83 6   (每次執行不同)",
+        note: "若沒呼叫 srand()，每次執行 rand() 都會產生完全相同的數列。"
+      },
+      "qsort": {
+        file: "qsort_demo.c",
+        desc: "標準庫通用排序函數，透過比較函式支援任意型態陣列。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int cmp_int(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x > y) - (x < y);
+}
+
+int main(void) {
+    int a[] = {34, 7, 23, 32, 5};
+    size_t n = sizeof(a) / sizeof(a[0]);
+    qsort(a, n, sizeof(a[0]), cmp_int);
+    for (size_t i = 0; i < n; i++) printf("%d ", a[i]);
+    putchar('\\n');
+    return 0;
+}`,
+        input: "(無)",
+        output: "5 7 23 32 34 ",
+        note: "用 (x > y) - (x < y) 取代 x - y，可避免大數相減時整數溢位。"
+      },
+      "exit / system": {
+        file: "exit_sys.c",
+        desc: "exit() 立即結束程式並回傳狀態碼；system() 呼叫作業系統指令。",
+        code: `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int ok = 0;
+    if (!ok) {
+        puts("偵測異常，提前結束");
+        exit(EXIT_FAILURE);
+    }
+    return 0;
+}`,
+        input: "(無)",
+        output: "偵測異常，提前結束",
+        note: "EXIT_SUCCESS 通常為 0，EXIT_FAILURE 為 1；system(\"pause\") 僅適用 Windows。"
+      },
+      "<string.h>": {
+        file: "string_demo.c",
+        desc: "字串與記憶體區塊處理標頭檔，操作字串時須特別留意 '\\0' 結尾與容量上限。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[32] = "Hello";
+    strcat(s, " C");
+    printf("字串=%s, 長度=%zu, 比較=%d\\n", s, strlen(s), strcmp(s, "Hello C"));
+    return 0;
+}`,
+        input: "(無)",
+        output: "字串=Hello C, 長度=7, 比較=0",
+        note: "C 語言不能用 s1 == s2 比較字串內容，要用 strcmp(s1, s2) == 0。"
+      },
+      "strlen": {
+        file: "strlen_demo.c",
+        desc: "計算字串有效字元數（不包含結尾的 '\\0'）。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[16] = "C language";
+    printf("strlen=%zu, sizeof=%zu\\n", strlen(s), sizeof(s));
+    return 0;
+}`,
+        input: "(無)",
+        output: "strlen=10, sizeof=16",
+        note: "strlen 回傳 size_t，搭配 printf 應使用 %zu。"
+      },
+      "strcmp / strncmp": {
+        file: "strcmp_demo.c",
+        desc: "依字典序比較兩字串：回傳 0 代表相等，<0 前者小，>0 前者大。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    printf("apple vs banana: %d\\n", strcmp("apple", "banana"));
+    printf("前 3 字元比較:   %d\\n", strncmp("hello", "help", 3));
+    return 0;
+}`,
+        input: "(無)",
+        output: "apple vs banana: -1\n前 3 字元比較:   0",
+        note: "切記：相等時 strcmp 回傳的是 0，而不是 1。"
+      },
+      "strcpy / strncpy": {
+        file: "strcpy_demo.c",
+        desc: "複製字串內容至目標緩衝區。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char dst[8];
+    strncpy(dst, "Programming", sizeof(dst) - 1);
+    dst[sizeof(dst) - 1] = '\\0';
+    puts(dst);
+    return 0;
+}`,
+        input: "(無)",
+        output: "Program",
+        note: "strncpy 截斷時不會自動補 '\\0'，務必手動補上 dst[size - 1] = '\\0'。"
+      },
+      "strcat / strncat": {
+        file: "strcat_demo.c",
+        desc: "將來源字串串接到目標字串末尾。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char buf[16] = "Hi, ";
+    strncat(buf, "Alice Chen", sizeof(buf) - strlen(buf) - 1);
+    puts(buf);
+    return 0;
+}`,
+        input: "(無)",
+        output: "Hi, Alice Chen",
+        note: "目標陣列必須預留足夠空間容納原本內容、新內容與 '\\0'。"
+      },
+      "strchr / strstr": {
+        file: "str_find.c",
+        desc: "在字串中尋找單一字元（strchr）或子字串（strstr）第一次出現的位置。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char *s = "hello_world.c";
+    char *dot = strchr(s, '.');
+    char *sub = strstr(s, "world");
+    printf("副檔名: %s | 子字串: %s\\n", dot ? dot : "無", sub ? sub : "無");
+    return 0;
+}`,
+        input: "(無)",
+        output: "副檔名: .c | 子字串: world.c",
+        note: "找不到時會回傳 NULL，解參考或印出前必須先判斷。"
+      },
+      "memcpy / memmove": {
+        file: "memcpy_demo.c",
+        desc: "以位元組為單位複製記憶體；重疊區間必須用 memmove。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    int a[4] = {1, 2, 3, 4}, b[4] = {0};
+    memcpy(b, a, sizeof(a));
+    memmove(b + 1, b, 3 * sizeof(int)); // 重疊安全右移
+    printf("%d %d %d %d\\n", b[0], b[1], b[2], b[3]);
+    return 0;
+}`,
+        input: "(無)",
+        output: "1 1 2 3",
+        note: "來源與目的區間重疊時，memcpy 為未定義行為，請改用 memmove。"
+      },
+      "memset": {
+        file: "memset_demo.c",
+        desc: "將記憶體區塊的「每個位元組」填入同一個值。",
+        code: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    int a[4];
+    memset(a, 0, sizeof(a));
+    printf("%d %d %d %d\\n", a[0], a[1], a[2], a[3]);
+    return 0;
+}`,
+        input: "(無)",
+        output: "0 0 0 0",
+        note: "memset 是逐 byte 設值，只適合將 int 陣列填成 0 或 -1；填 1 會得到 0x01010101。"
+      },
+      "<ctype.h>": {
+        file: "ctype_demo.c",
+        desc: "字元分類與轉換函數，傳入前建議轉成 (unsigned char)。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    char c = 'g';
+    if (islower((unsigned char)c)) {
+        printf("轉大寫: %c\\n", toupper((unsigned char)c));
+    }
+    return 0;
+}`,
+        input: "(無)",
+        output: "轉大寫: G",
+        note: "若 char 為有號型態且含非 ASCII 值，直接傳入會造成未定義行為，應先轉型 unsigned char。"
+      },
+      "isalpha / isdigit": {
+        file: "alpha_digit.c",
+        desc: "判斷字元是否為英文字母（isalpha）或十進位數字 '0'~'9'（isdigit）。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    const char *s = "A3!";
+    for (int i = 0; s[i]; i++) {
+        printf("%c: alpha=%d digit=%d\\n",
+               s[i], isalpha((unsigned char)s[i]) != 0, isdigit((unsigned char)s[i]) != 0);
+    }
+    return 0;
+}`,
+        input: "(無)",
+        output: "A: alpha=1 digit=0\n3: alpha=0 digit=1\n!: alpha=0 digit=0",
+        note: "is* 系列函數回傳「非 0」代表真，不一定剛好是 1。"
+      },
+      "isalnum / isspace": {
+        file: "alnum_space.c",
+        desc: "判斷英數字（isalnum）或空白字元（空白、Tab、換行等，isspace）。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    char ch[] = {'Z', ' ', '\\t', '5'};
+    for (int i = 0; i < 4; i++) {
+        printf("[%d] alnum=%d space=%d\\n",
+               i, isalnum((unsigned char)ch[i]) != 0, isspace((unsigned char)ch[i]) != 0);
+    }
+    return 0;
+}`,
+        input: "(無)",
+        output: "[0] alnum=1 space=0\n[1] alnum=0 space=1\n[2] alnum=0 space=1\n[3] alnum=1 space=0",
+        note: "實作簡易詞法分析或過濾空白字元時非常實用。"
+      },
+      "isupper / islower": {
+        file: "case_check.c",
+        desc: "判斷字元是否為大寫或小寫英文字母。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    char s[] = "AbC";
+    int up = 0, lo = 0;
+    for (int i = 0; s[i]; i++) {
+        if (isupper((unsigned char)s[i])) up++;
+        if (islower((unsigned char)s[i])) lo++;
+    }
+    printf("大寫=%d, 小寫=%d\\n", up, lo);
+    return 0;
+}`,
+        input: "(無)",
+        output: "大寫=2, 小寫=1",
+        note: "若不是英文字母，isupper 與 islower 皆會回傳 0。"
+      },
+      "toupper / tolower": {
+        file: "case_conv.c",
+        desc: "將英文字母轉成大寫或小寫，非字母字元維持原樣。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    char s[] = "Hello 2026!";
+    for (int i = 0; s[i]; i++) s[i] = toupper((unsigned char)s[i]);
+    puts(s);
+    return 0;
+}`,
+        input: "(無)",
+        output: "HELLO 2026!",
+        note: "不會修改非英文字母的數字與標點符號。"
+      },
+      "ispunct / isprint": {
+        file: "punct_print.c",
+        desc: "判斷標點符號（ispunct）或可列印字元（isprint，含空白）。",
+        code: `#include <stdio.h>
+#include <ctype.h>
+
+int main(void) {
+    printf("',' punct=%d\\n", ispunct(',') != 0);
+    printf("'\\\\n' print=%d\\n", isprint('\\n') != 0);
+    return 0;
+}`,
+        input: "(無)",
+        output: "',' punct=1\n'\\n' print=0",
+        note: "控制字元如 '\\n'、'\\t' 的 isprint 結果為 0。"
+      },
+      "<math.h>": {
+        file: "math_demo.c",
+        desc: "數學函數標頭檔，在 Linux/GCC 編譯時通常需加上 -lm 連結數學庫。",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    printf("sqrt(2)=%.4f\\n", sqrt(2.0));
+    printf("pow(2,10)=%.0f\\n", pow(2.0, 10.0));
+    return 0;
+}`,
+        input: "(無)",
+        output: "sqrt(2)=1.4142\npow(2,10)=1024",
+        note: "GCC 編譯指令範例：gcc math_demo.c -o math_demo -lm"
+      },
+      "sqrt / pow": {
+        file: "sqrt_pow.c",
+        desc: "計算平方根 sqrt(x) 與次方 pow(x, y)。",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    double c = sqrt(pow(3.0, 2.0) + pow(4.0, 2.0));
+    printf("斜邊長 = %.1f\\n", c);
+    return 0;
+}`,
+        input: "(無)",
+        output: "斜邊長 = 5.0",
+        note: "單純平方建議直接寫 x * x，速度更快且沒有浮點誤差。"
+      },
+      "fabs / fmod": {
+        file: "fabs_fmod.c",
+        desc: "浮點數絕對值 fabs() 與浮點數取餘數 fmod()（% 運算子僅支援整數）。",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    printf("fabs(-3.5)=%.1f\\n", fabs(-3.5));
+    printf("fmod(5.5, 2.0)=%.1f\\n", fmod(5.5, 2.0));
+    return 0;
+}`,
+        input: "(無)",
+        output: "fabs(-3.5)=3.5\nfmod(5.5, 2.0)=1.5",
+        note: "浮點數無法使用 % 運算子，必須用 fmod(x, y)。"
+      },
+      "ceil / floor": {
+        file: "ceil_floor.c",
+        desc: "無條件進位 ceil() 與無條件捨去（往負無窮）floor()。",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    printf("ceil(3.14)=%.1f, floor(3.14)=%.1f\\n", ceil(3.14), floor(3.14));
+    printf("ceil(-3.14)=%.1f, floor(-3.14)=%.1f\\n", ceil(-3.14), floor(-3.14));
+    return 0;
+}`,
+        input: "(無)",
+        output: "ceil(3.14)=4.0, floor(3.14)=3.0\nceil(-3.14)=-3.0, floor(-3.14)=-4.0",
+        note: "注意負數方向：floor(-3.14) 是 -4.0，不是 -3.0。"
+      },
+      "sin / cos / tan": {
+        file: "trig_demo.c",
+        desc: "三角函數，引數單位為「弳度（radian）」而非角度。",
+        code: `#include <stdio.h>
+#include <math.h>
+#define PI 3.141592653589793
+
+int main(void) {
+    double rad = 60.0 * PI / 180.0;
+    printf("sin(60°)=%.4f, cos(60°)=%.4f\\n", sin(rad), cos(rad));
+    return 0;
+}`,
+        input: "(無)",
+        output: "sin(60°)=0.8660, cos(60°)=0.5000",
+        note: "角度轉弳度公式：rad = deg * PI / 180.0。"
+      },
+      "log / log10 / exp": {
+        file: "log_exp.c",
+        desc: "自然對數 log(x)、常用對數 log10(x) 與自然指數 exp(x)。",
+        code: `#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    printf("log10(1000)=%.1f, exp(1)=%.4f, ln(e)=%.1f\\n",
+           log10(1000.0), exp(1.0), log(exp(1.0)));
+    return 0;
+}`,
+        input: "(無)",
+        output: "log10(1000)=3.0, exp(1)=2.7183, ln(e)=1.0",
+        note: "數學中的 ln 在 C 語言叫 log()；以 10 為底叫 log10()。"
+      },
+      "<time.h>": {
+        file: "time_demo.c",
+        desc: "時間與計時標頭檔，可取得 Unix 時間戳記、格式化時間與量測耗時。",
+        code: `#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+    char buf[32];
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", t);
+    printf("現在時間: %s\\n", buf);
+    return 0;
+}`,
+        input: "(無)",
+        output: "現在時間: 2026-12-20 20:15:00   (依系統時間)",
+        note: "time(NULL) 回傳自 1970-01-01 00:00:00 UTC 起的秒數。"
+      },
+      "time": {
+        file: "time_stamp.c",
+        desc: "取得目前的 Unix 時間戳記（秒）。",
+        code: `#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    time_t t = time(NULL);
+    printf("timestamp = %ld\\n", (long)t);
+    return 0;
+}`,
+        input: "(無)",
+        output: "timestamp = 1797768900   (依系統時間)",
+        note: "也常作為 srand((unsigned)time(NULL)) 的亂數種子。"
+      },
+      "clock": {
+        file: "clock_demo.c",
+        desc: "量測程式消耗的 CPU 時間，除以 CLOCKS_PER_SEC 得到秒數。",
+        code: `#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    clock_t start = clock();
+    volatile long sum = 0;
+    for (long i = 0; i < 10000000; i++) sum += i;
+    double sec = (double)(clock() - start) / CLOCKS_PER_SEC;
+    printf("耗時約 %.4f 秒\\n", sec);
+    return 0;
+}`,
+        input: "(無)",
+        output: "耗時約 0.0250 秒   (依硬體而異)",
+        note: "記得強制轉型成 (double) 再除，避免整數除法得到 0。"
+      },
+      "difftime": {
+        file: "difftime_demo.c",
+        desc: "計算兩個 time_t 時間點相差的秒數（t2 - t1）。",
+        code: `#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    time_t t1 = time(NULL);
+    time_t t2 = t1 + 90;
+    printf("相差 %.0f 秒\\n", difftime(t2, t1));
+    return 0;
+}`,
+        input: "(無)",
+        output: "相差 90 秒",
+        note: "使用 difftime 比直接 t2 - t1 具更佳可攜性。"
+      },
+      "localtime / strftime": {
+        file: "strftime_demo.c",
+        desc: "將 time_t 轉成本地年月日時分秒結構並依指定格式輸出。",
+        code: `#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    time_t now = time(NULL);
+    char s[40];
+    strftime(s, sizeof(s), "%Y/%m/%d %A", localtime(&now));
+    puts(s);
+    return 0;
+}`,
+        input: "(無)",
+        output: "2026/12/20 Sunday   (依系統時間)",
+        note: "若直接讀取 struct tm，注意 tm_year 需加 1900、tm_mon 需加 1。"
+      }
+    };
+
+    const ESCAPES = [
+      { seq: "'\\n'", ascii: "10 (0x0A)", desc: "換行（Newline）", file: "esc_n.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("第一行\\n第二行\\n");\n    return 0;\n}`,
+        input: "(無)", output: "第一行\n第二行", note: "將游標移至下一行開頭，是最常用的控制字元。" },
+      { seq: "'\\t'", ascii: "9 (0x09)", desc: "水平定位（Tab）", file: "esc_t.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("姓名\\t分數\\nAlice\\t95\\nBob\\t82\\n");\n    return 0;\n}`,
+        input: "(無)", output: "姓名    分數\nAlice   95\nBob     82", note: "通常對齊到下一個 8 格（或 4 格）定位點，適合簡易表格排版。" },
+      { seq: "'\\r'", ascii: "13 (0x0D)", desc: "歸位（Carriage Return）", file: "esc_r.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("Loading...\\rDone!     \\n");\n    return 0;\n}`,
+        input: "(無)", output: "Done!     ", note: "將游標拉回「同一行最左邊」而不換行，常用於進度條覆寫。" },
+      { seq: "'\\0'", ascii: "0 (0x00)", desc: "字串結束空字元（Null）", file: "esc_0.c",
+        code: `#include <stdio.h>\nint main(void) {\n    char s[] = "ABC\\0DEF";\n    printf("s = %s\\n", s);\n    return 0;\n}`,
+        input: "(無)", output: "s = ABC", note: "printf(\"%s\") 與 strlen 遇到 '\\0' 就會立刻判定字串結束。" },
+      { seq: "'\\\\'", ascii: "92 (0x5C)", desc: "反斜線 \\", file: "esc_bs.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("C:\\\\Users\\\\demo\\\\main.c\\n");\n    return 0;\n}`,
+        input: "(無)", output: "C:\\Users\\demo\\main.c", note: "Windows 路徑中的每個反斜線都要寫成 \\\\。" },
+      { seq: "'\\\"'", ascii: "34 (0x22)", desc: "雙引號 \"", file: "esc_dq.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("\\\"We are the World\\\"\\n");\n    return 0;\n}`,
+        input: "(無)", output: "\"We are the World\"", note: "在雙引號字串內印出雙引號，必須用 \\\" 避免提早結束字串。" },
+      { seq: "'\\''", ascii: "39 (0x27)", desc: "單引號 '", file: "esc_sq.c",
+        code: `#include <stdio.h>\nint main(void) {\n    char q = '\\'';\n    printf("It%cs C!\\n", q);\n    return 0;\n}`,
+        input: "(無)", output: "It's C!", note: "字元常數 '\\'' 內必須跳脫單引號，字串內則可直接寫 '。" },
+      { seq: "'\\a'", ascii: "7 (0x07)", desc: "響鈴警告音（Alert）", file: "esc_a.c",
+        code: `#include <stdio.h>\nint main(void) {\n    char beep = '\\a';\n    printf("%cASCII=%d\\n", beep, beep);\n    fflush(stdout);\n    return 0;\n}`,
+        input: "(無)", output: "ASCII=7  (並觸發終端機鈴聲)", note: "VS Code 內建終端機預設關閉鈴聲，需開啟 terminal.integrated.enableBell 才會有聲音。" },
+      { seq: "'\\b'", ascii: "8 (0x08)", desc: "倒退一格（Backspace）", file: "esc_b.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("AB\\bC\\n");\n    return 0;\n}`,
+        input: "(無)", output: "AC", note: "將游標向左退一格，接著印出的 'C' 會覆寫原本的 'B'。" },
+      { seq: "'\\f'", ascii: "12 (0x0C)", desc: "換頁（Form Feed）", file: "esc_f.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("Page1\\fPage2\\n");\n    return 0;\n}`,
+        input: "(無)", output: "Page1\fPage2", note: "早期印表機用來換頁，現代終端機多視為特殊垂直空白符號。" },
+      { seq: "'\\v'", ascii: "11 (0x0B)", desc: "垂直定位（Vertical Tab）", file: "esc_v.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("Top\\vBottom\\n");\n    return 0;\n}`,
+        input: "(無)", output: "Top\vBottom", note: "將游標移至下一個垂直定位點，實際顯示效果依終端機而異。" },
+      { seq: "'\\?'", ascii: "63 (0x3F)", desc: "問號 ?（防三字母組）", file: "esc_q.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("Are you sure\\?\\n");\n    return 0;\n}`,
+        input: "(無)", output: "Are you sure?", note: "舊標準中用來避免連續 ??= 等三字母組（trigraph）被誤轉譯。" },
+      { seq: "'\\ooo'", ascii: "八進位", desc: "1～3 位八進位 ASCII 字元", file: "esc_oct.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("\\101 \\102 \\103\\n"); // 8進位 101 = 10進位 65 = 'A'\n    return 0;\n}`,
+        input: "(無)", output: "A B C", note: "\\101(8) = 1×64 + 0×8 + 1 = 65，對應大寫字母 A。" },
+      { seq: "'\\xhh'", ascii: "十六進位", desc: "十六進位 ASCII 字元", file: "esc_hex.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("\\x41 \\x42 \\x43\\n"); // 16進位 41 = 10進位 65 = 'A'\n    return 0;\n}`,
+        input: "(無)", output: "A B C", note: "\\x41(16) = 4×16 + 1 = 65，適合直接寫入特定位元組數值。" }
+    ];
+
+    const FORMATS = [
+      { spec: "%d / %i", desc: "有號十進位整數 (int)", file: "fmt_d.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int n;\n    scanf("%i", &n); // %i 可自動識別 0x(16進位) 與 0(8進位)\n    printf("十進位 = %d\\n", n);\n    return 0;\n}`,
+        input: "0x1A", output: "十進位 = 26", note: "printf 時 %d 與 %i 相同；scanf 時 %i 會依前綴自動判斷 8/10/16 進位。" },
+      { spec: "%u", desc: "無號十進位整數 (unsigned int)", file: "fmt_u.c",
+        code: `#include <stdio.h>\nint main(void) {\n    unsigned int u = 4000000000u;\n    printf("%%u = %u\\n%%d = %d\\n", u, u);\n    return 0;\n}`,
+        input: "(無)", output: "%u = 4000000000\n%d = -294967296", note: "超過 int 上限的無號整數若誤用 %d 會印成負數。" },
+      { spec: "%o / %#o", desc: "無號八進位整數（# 顯示前綴 0）", file: "fmt_o.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int n = 42;\n    printf("%%o = %o, %%#o = %#o\\n", n, n);\n    return 0;\n}`,
+        input: "(無)", output: "%o = 52, %#o = 052", note: "42(10) = 5×8 + 2 = 52(8)。" },
+      { spec: "%x / %X / %#x", desc: "無號十六進位整數（小/大寫、# 顯示 0x）", file: "fmt_x.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int n = 255;\n    printf("%%x=%x %%X=%X %%#x=%#x\\n", n, n, n);\n    return 0;\n}`,
+        input: "(無)", output: "%x=ff %X=FF %#x=0xff", note: "記憶體位址、色碼、位元遮罩最常搭配 %#X 或 %08X。" },
+      { spec: "%ld / %lld", desc: "長整數 (long / long long)", file: "fmt_ld.c",
+        code: `#include <stdio.h>\nint main(void) {\n    long long big = 9000000000000LL;\n    printf("big = %lld\\n", big);\n    return 0;\n}`,
+        input: "(無)", output: "big = 9000000000000", note: "一般 int 最大約 2.1×10^9，超過必須改用 long long 搭配 %lld。" },
+      { spec: "%f", desc: "浮點數 (printf: float/double; scanf: float)", file: "fmt_f.c",
+        code: `#include <stdio.h>\nint main(void) {\n    float x;\n    scanf("%f", &x);\n    printf("預設=%f, 兩位=%.2f\\n", x, x);\n    return 0;\n}`,
+        input: "3.14159", output: "預設=3.141590, 兩位=3.14", note: "printf 預設輸出小數點後 6 位；可用 %.Nf 控制四捨五入位數。" },
+      { spec: "%lf", desc: "倍精度浮點數 double (scanf 必用)", file: "fmt_lf.c",
+        code: `#include <stdio.h>\nint main(void) {\n    double d;\n    scanf("%lf", &d);\n    printf("%.6f\\n", d);\n    return 0;\n}`,
+        input: "1.23456789", output: "1.234568", note: "scanf 讀 double 漏寫 l 會直接寫錯記憶體大小而得到垃圾值。" },
+      { spec: "%e / %E", desc: "科學記號浮點數", file: "fmt_e.c",
+        code: `#include <stdio.h>\nint main(void) {\n    double d = 12345.67;\n    printf("%%e=%e\\n%%E=%.2E\\n", d, d);\n    return 0;\n}`,
+        input: "(無)", output: "%e=1.234567e+04\n%E=1.23E+04", note: "適合顯示極大或極小的數值（如 1.2e-12）。" },
+      { spec: "%g / %G", desc: "自動選擇 %f 或 %e（去掉多餘 0）", file: "fmt_g.c",
+        code: `#include <stdio.h>\nint main(void) {\n    printf("%g | %g | %g\\n", 3.5000, 100.0, 0.0000012);\n    return 0;\n}`,
+        input: "(無)", output: "3.5 | 100 | 1.2e-06", note: "能讓輸出乾淨精簡，不顯示尾端無意義的 0。" },
+      { spec: "%c", desc: "單一字元 (char)", file: "fmt_c.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int n; char ch;\n    scanf("%d %c", &n, &ch); // %c 前加空白跳過 Enter\n    printf("n=%d, ch=%c (ASCII=%d)\\n", n, ch, ch);\n    return 0;\n}`,
+        input: "22\nA", output: "n=22, ch=A (ASCII=65)", note: "scanf(\" %c\", &ch) 前面多一個空格，能自動吃掉緩衝區殘留的換行字元。" },
+      { spec: "%s", desc: "字串 (char*)", file: "fmt_s.c",
+        code: `#include <stdio.h>\nint main(void) {\n    char s[10];\n    scanf("%9s", s); // 保留 1 格給 '\\0'\n    printf("[%s]\\n", s);\n    return 0;\n}`,
+        input: "HelloWorld123", output: "[HelloWorl]", note: "scanf(\"%s\") 遇到空白會停止，且應加上最大寬度防止緩衝區溢位。" },
+      { spec: "%p", desc: "指標記憶體位址 ((void*))", file: "fmt_p.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int x = 10;\n    printf("位址 = %p\\n", (void *)&x);\n    return 0;\n}`,
+        input: "(無)", output: "位址 = 0x7ffde2c8a4bc   (依執行環境)", note: "標準 C 規定傳給 %p 的指標應轉型成 (void *)。" },
+      { spec: "%zu", desc: "size_t（sizeof / strlen 回傳值）", file: "fmt_zu.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int a[5];\n    printf("陣列佔 %zu bytes\\n", sizeof(a));\n    return 0;\n}`,
+        input: "(無)", output: "陣列佔 20 bytes", note: "跨 32/64 位元平台印出 sizeof 與 strlen 最標準安全的格式碼。" },
+      { spec: "%%", desc: "印出字面百分號 %", file: "fmt_pct.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int p = 85;\n    printf("達成率: %d%%\\n", p);\n    return 0;\n}`,
+        input: "(無)", output: "達成率: 85%", note: "單獨寫 % 會被 printf 當成格式碼開頭，必須連寫兩個 %%。" },
+      { spec: "%6d / %-6d / %06d / %+d", desc: "欄位寬度、靠左對齊、補零與顯示正負號", file: "fmt_mod.c",
+        code: `#include <stdio.h>\nint main(void) {\n    int n = 42;\n    printf("[%6d]\\n[%-6d]\\n[%06d]\\n[%+06d]\\n", n, n, n, n);\n    return 0;\n}`,
+        input: "(無)", output: "[    42]\n[42    ]\n[000042]\n[+00042]", note: "修飾子 -（靠左）與 0（補零）同時出現時，以 - 優先，補零會失效。" }
+    ];
+
+    const QUIZ_DATA = [
+      { q: "a = 5, b = 2，執行 float r = a / b; 輸出 %.1f 為？", code: `int a = 5, b = 2;\nfloat r = a / b;\nprintf("%.1f", r);`, options: ["2.5", "2.0", "2", "編譯錯誤"], answer: 1, explain: "a / b 先做整數除法得到 2，再轉為 float 2.0。" },
+      { q: "int x = 1, y = 2; 執行後 res, x, y 分別為？", code: `int res = (x-- == 1) || (++y > 2);`, options: ["1, 0, 2", "1, 0, 3", "0, 0, 3", "1, 1, 2"], answer: 0, explain: "x-- 先回傳 1（條件成立）再減為 0；因 || 短路求值，++y 不執行。" },
+      { q: "下列哪一個寫法「不等價於」a[i]？", code: `int a[4] = {1,2,3,4}; int *p = a;`, options: ["*(a + i)", "*(p + i)", "i[a]", "*a + i"], answer: 3, explain: "*a + i 是先取 a[0] 再加上數值 i，其餘三者皆等價於 a[i]。" },
+      { q: "sizeof('a') 在標準 C 語言中（常見 32-bit int 平台）為？", code: `printf("%zu", sizeof('a'));`, options: ["1", "2", "4", "8"], answer: 2, explain: "C 語言字元常數型態為 int（4 bytes），與 char 變數（1 byte）不同。" },
+      { q: "關於 #define SQ(x) x*x，SQ(2 + 3) 展開結果為？", code: `#define SQ(x) x*x\nint n = SQ(2 + 3);`, options: ["25", "11", "10", "編譯錯誤"], answer: 1, explain: "純文字展開為 2 + 3 * 2 + 3 = 2 + 6 + 3 = 11，應加括號 ((x)*(x))。" },
+      { q: "如果沒有大括號，else 會與哪一個 if 配對？", code: `if (a > 0)\n    if (b > 0) puts("1");\nelse puts("2");`, options: ["外層 if (a > 0)", "內層 if (b > 0)", "兩個都配對", "語法錯誤"], answer: 1, explain: "C 忽略縮排，else 永遠與「最近尚未配對的 if」結合。" },
+      { q: "若要讓 free(buf) 後避免誤用懸空指標，應接著寫？", code: `free(buf);`, options: ["buf = 0x1;", "buf = NULL;", "delete buf;", "sizeof(buf);"], answer: 1, explain: "設為 NULL 可防止誤讀寫已釋放空間，且 free(NULL) 安全。" },
+      { q: "以下哪個關鍵字用來避免編譯器對硬體暫存器變數過度最佳化？", code: `/* 常見於嵌入式 C */`, options: ["register", "static", "volatile", "extern"], answer: 2, explain: "volatile 提示變數可能隨時被硬體或中斷修改，每次須重新讀取記憶體。" },
+      { q: "在 switch 中省略 break 會發生什麼事？", code: `switch (1) { case 1: puts("A"); case 2: puts("B"); }`, options: ["只印 A", "印 A 與 B（fall-through）", "編譯錯誤", "什麼都不印"], answer: 1, explain: "省略 break 會繼續執行後續 case 區塊直到遇見 break 或結束。" },
+      { q: "ptr 為結構體指標，下列何者等價於 ptr->math？", code: `SCORE s = {"A", 90}; SCORE *ptr = &s;`, options: ["*ptr.math", "(*ptr).math", "&ptr.math", "ptr::math"], answer: 1, explain: "點號優先權高於星號，因此必須加括號寫 (*ptr).math。" }
+    ];
+
+    // =========================================================================
+    // 2. Persistent State
+    // =========================================================================
+    const STORE_KEY = "c_textbook_state_v3";
+    const state = {
+      page: "basics",
+      theme: "dark",
+      fontsize: "md",
+      cjkfont: "kai",
+      search: "",
+      level: "all",
+      status: "all",
+      kwSearch: "",
+      mastered: {},
+      saved: {},
+      activeModalId: null,
+      activeTier: "basic",
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      lab: { arr: [10, 20, 30, 40], ptrIdx: 0, heapAllocated: false, heapValues: [99, 128], logs: ["int arr[4] = {10, 20, 30, 40}; int *p = arr;"] }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d && typeof d === "object") {
+            if (d.theme === "light" || d.theme === "dark") state.theme = d.theme;
+            if (["sm", "md", "lg"].includes(d.fontsize)) state.fontsize = d.fontsize;
+            if (d.cjkfont === "kai" || d.cjkfont === "jhenghei") state.cjkfont = d.cjkfont;
+            state.mastered = d.mastered || {};
+            state.saved = d.saved || {};
+          }
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          theme: state.theme,
+          fontsize: state.fontsize,
+          cjkfont: state.cjkfont,
+          mastered: state.mastered,
+          saved: state.saved
+        }));
+      } catch (e) {}
+    }
+
+    function applyPrefs() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.setAttribute("data-fontsize", state.fontsize);
+      document.documentElement.setAttribute("data-cjkfont", state.cjkfont);
+      document.querySelectorAll(".seg-btn[data-cjk]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-cjk") === state.cjkfont);
+      });
+      document.getElementById("themeIcon").textContent = state.theme === "dark" ? "☀" : "☾";
+      document.getElementById("themeLabel").textContent = state.theme === "dark" ? "明亮" : "黑暗";
+      document.querySelectorAll(".seg-btn[data-size]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-size") === state.fontsize);
+      });
+    }
+
+    // =========================================================================
+    // 3. Utilities
+    // =========================================================================
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function highlightC(code) {
+      const e = esc(code);
+      const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[a-zA-Z_]+(?:\s+&lt;[^&]+&gt;|\s+&quot;[^&]+&quot;)?|&quot;(?:\\.|[^&])*?&quot;|'(?:\\.|[^'])*'|\b(?:auto|break|case|const|continue|default|do|else|enum|extern|for|goto|if|inline|register|restrict|return|sizeof|static|struct|switch|typedef|union|volatile|while|NULL|EOF|defined)\b|\b(?:char|double|float|int|long|short|signed|unsigned|void|_Bool|bool|size_t|int32_t|uint32_t|uint8_t|FILE|SCORE)\b|\b(?:0x[0-9a-fA-F]+|0b[01]+|\d+(?:\.\d+)?[fFuUlL]*)\b|\b([a-zA-Z_]\w*)(?=\s*\())/g;
+      return e.replace(re, (m, _g1, fn) => {
+        if (m.startsWith("//") || m.startsWith("/*")) return `<span class="tok-cmt">${m}</span>`;
+        if (m.startsWith("#")) return `<span class="tok-prep">${m}</span>`;
+        if (m.startsWith("&quot;") || m.startsWith("'")) return `<span class="tok-str">${m}</span>`;
+        if (/^(?:0x|0b|\d)/.test(m)) return `<span class="tok-num">${m}</span>`;
+        if (/^(?:auto|break|case|const|continue|default|do|else|enum|extern|for|goto|if|inline|register|restrict|return|sizeof|static|struct|switch|typedef|union|volatile|while|NULL|EOF|defined)$/.test(m)) return `<span class="tok-kw">${m}</span>`;
+        if (/^(?:char|double|float|int|long|short|signed|unsigned|void|_Bool|bool|size_t|int32_t|uint32_t|uint8_t|FILE|SCORE)$/.test(m)) return `<span class="tok-type">${m}</span>`;
+        if (fn) return `<span class="tok-fn">${m}</span>`;
+        return m;
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function copyText(text, msg = "已複製") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else { fallbackCopy(text, msg); }
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (e) { showToast("請手動複製"); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 4. Sidebar & Progress
+    // =========================================================================
+    function renderSidebar() {
+      const navHtml = PAGES.filter((p) => p.type === "syntax" || p.type === "glossary").map((p) =>
+        `<button type="button" class="side-link ${state.page === p.id ? "active" : ""}" data-page="${p.id}">
+          <span class="side-num">${p.num}</span><span>${esc(p.label)}</span>
+        </button>`
+      ).join("");
+      const toolHtml = PAGES.filter((p) => p.type === "lab" || p.type === "quiz").map((p) =>
+        `<button type="button" class="side-link ${state.page === p.id ? "active" : ""}" data-page="${p.id}">
+          <span class="side-num">${p.num}</span><span>${esc(p.label)}</span>
+        </button>`
+      ).join("");
+      document.getElementById("sidebarNav").innerHTML = navHtml;
+      document.getElementById("sidebarTools").innerHTML = toolHtml;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = MODULES.length;
+      const done = MODULES.filter((m) => state.mastered[m.id]).length;
+      const saved = MODULES.filter((m) => state.saved[m.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("sidebarTotal").textContent = String(total);
+      document.getElementById("sidebarDone").textContent = String(done);
+      document.getElementById("sidebarSaved").textContent = String(saved);
+      document.getElementById("sidebarPct").textContent = `${pct}%`;
+      document.getElementById("sidebarFill").style.width = `${pct}%`;
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarBackdrop").classList.remove("open");
+    }
+
+    // =========================================================================
+    // 5. Render Active Page
+    // =========================================================================
+    function levelClass(lv) {
+      if (lv === "入門") return "badge badge-lv-1";
+      if (lv === "進階") return "badge badge-lv-2";
+      return "badge badge-lv-3";
+    }
+
+    function pagerHtml(pageId) {
+      const idx = PAGES.findIndex((p) => p.id === pageId);
+      const prev = idx > 0 ? PAGES[idx - 1] : null;
+      const next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+      return `
+        <div class="pager">
+          ${prev ? `<button type="button" class="btn" data-page="${prev.id}">← ${prev.num} ${esc(prev.label)}</button>` : `<span></span>`}
+          ${next ? `<button type="button" class="btn btn-gold" data-page="${next.id}">${next.num} ${esc(next.label)} →</button>` : `<span></span>`}
+        </div>
+      `;
+    }
+
+    function renderSyntaxPage(pageObj) {
+      const root = document.getElementById("pageRoot");
+      root.innerHTML = `
+        <div class="glass-panel page-head">
+          <div>
+            <div class="page-chap">${esc(pageObj.chap)}</div>
+            <h1 class="page-title">${pageObj.num} ${esc(pageObj.label)}</h1>
+            <p class="page-sub">${esc(pageObj.desc)}</p>
+          </div>
+          <button type="button" class="btn" id="resetFiltersBtn">清除篩選</button>
+        </div>
+
+        <div class="glass-panel toolbar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="pageSearch" class="search-input" value="${esc(state.search)}" placeholder="搜尋語法、等價寫法..." />
+          </div>
+
+          <div class="custom-select" data-select="level">
+            <button type="button" class="custom-select-trigger">
+              <span class="custom-select-value">${state.level === "all" ? "全部難度" : esc(state.level)}</span>
+              <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="custom-select-menu">
+              ${[["all","全部難度"],["入門","入門"],["進階","進階"],["核心","核心"]].map(([v,l]) =>
+                `<button type="button" class="custom-select-option ${state.level === v ? "selected" : ""}" data-value="${v}">${l}</button>`
+              ).join("")}
+            </div>
+          </div>
+
+          <div class="custom-select" data-select="status">
+            <button type="button" class="custom-select-trigger">
+              <span class="custom-select-value">${{all:"全部狀態",todo:"未掌握",done:"已掌握",saved:"已收藏"}[state.status]}</span>
+              <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="custom-select-menu">
+              ${[["all","全部狀態"],["todo","未掌握"],["done","已掌握"],["saved","已收藏"]].map(([v,l]) =>
+                `<button type="button" class="custom-select-option ${state.status === v ? "selected" : ""}" data-value="${v}">${l}</button>`
+              ).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+        ${pagerHtml(pageObj.id)}
+      `;
+
+      bindCustomSelects();
+      document.getElementById("pageSearch").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderCardsGrid(pageObj.id);
+      });
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.search = ""; state.level = "all"; state.status = "all";
+        renderActivePage();
+      });
+      renderCardsGrid(pageObj.id);
+    }
+
+    function renderCardsGrid(pageId) {
+      const grid = document.getElementById("cardsGrid");
+      if (!grid) return;
+      const q = state.search.trim().toLowerCase();
+      const list = MODULES.filter((m) => {
+        if (m.page !== pageId) return false;
+        if (state.level !== "all" && m.level !== state.level) return false;
+        if (state.status === "done" && !state.mastered[m.id]) return false;
+        if (state.status === "todo" && state.mastered[m.id]) return false;
+        if (state.status === "saved" && !state.saved[m.id]) return false;
+        if (q && !`${m.title} ${m.eng} ${m.summary} ${m.equiv} ${m.preview}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="glass-panel empty-state">無符合條件的語法項目</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((m) => {
+        const done = Boolean(state.mastered[m.id]);
+        const saved = Boolean(state.saved[m.id]);
+        return `
+          <article class="syntax-glass-card ${done ? "is-mastered" : ""}">
+            <div class="card-top">
+              <div class="badge-row">
+                <span class="badge badge-chap">${esc(m.chap)}</span>
+                <span class="${levelClass(m.level)}">${esc(m.level)}</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-icon ${saved ? "is-active-gold" : ""}" data-action="save" data-id="${m.id}" aria-label="收藏">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <button type="button" class="btn-icon ${done ? "is-active-done" : ""}" data-action="done" data-id="${m.id}" aria-label="掌握">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <h3 class="card-title">${esc(m.title)}</h3>
+            <div class="card-eng">${esc(m.eng)}</div>
+            <p class="card-summary">${esc(m.summary)}</p>
+            <div class="equiv-chip" title="等價變型">${esc(m.equiv)}</div>
+            <div class="code-shell">
+              <div class="code-bar"><span>example.c</span><button type="button" class="copy-btn" data-action="copy" data-id="${m.id}">複製</button></div>
+              <pre class="code-block"><code>${highlightC(m.preview)}</code></pre>
+            </div>
+            <div class="card-footer">
+              <span class="tier-note">基礎 · 進階 · 困難</span>
+              <button type="button" class="detail-link" data-action="detail" data-id="${m.id}">展開詳解 →</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderGlossaryPage(pageObj) {
+      const root = document.getElementById("pageRoot");
+      root.innerHTML = `
+        <div class="glass-panel page-head">
+          <div>
+            <div class="page-chap">${esc(pageObj.chap)}</div>
+            <h1 class="page-title">${pageObj.num} ${esc(pageObj.label)}</h1>
+            <p class="page-sub">${esc(pageObj.desc)}</p>
+          </div>
+          <div class="search-wrap" style="max-width:260px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="kwSearch" class="search-input" value="${esc(state.kwSearch)}" placeholder="搜尋關鍵字..." />
+          </div>
+        </div>
+
+        <h2 class="sub-heading">C 語言關鍵字（點擊卡片查看範例與輸出入）</h2>
+        <div class="kw-grid" id="kwGrid"></div>
+
+        <h2 class="sub-heading">常用標準函數庫（點擊標頭檔或函式查看用法）</h2>
+        <div class="ref-table-wrap">
+          <table class="ref-table" id="stdTable">
+            <thead><tr><th>標頭檔</th><th>常用函數（點擊開啟示範）</th><th>用途</th></tr></thead>
+            <tbody>
+              ${STD_FUNCS.map((item) => `
+                <tr>
+                  <td><button type="button" class="fn-chip" data-std="${esc(item.header)}" style="font-weight:700;">${esc(item.header)}</button></td>
+                  <td><div class="fn-chip-wrap">${item.funcs.map((f) => `<button type="button" class="fn-chip" data-std="${esc(f)}">${esc(f)}</button>`).join("")}</div></td>
+                  <td style="color:var(--text-secondary); font-size:0.86rem;">${esc(item.summary)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="sub-heading">跳脫序列（Escape Sequences，點擊列查看範例）</h2>
+        <div class="ref-table-wrap">
+          <table class="ref-table" id="escTable">
+            <thead><tr><th>序列</th><th>ASCII</th><th>意義</th><th></th></tr></thead>
+            <tbody>
+              ${ESCAPES.map((e, i) => `
+                <tr class="ref-row-click" data-esc="${i}">
+                  <td class="mono-inline">${esc(e.seq)}</td>
+                  <td style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-secondary);">${esc(e.ascii)}</td>
+                  <td>${esc(e.desc)}</td>
+                  <td class="ref-row-hint">用法 ▸</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="sub-heading">printf / scanf 格式指定符（點擊列查看範例）</h2>
+        <div class="ref-table-wrap">
+          <table class="ref-table" id="fmtTable">
+            <thead><tr><th>格式碼</th><th>說明</th><th></th></tr></thead>
+            <tbody>
+              ${FORMATS.map((f, i) => `
+                <tr class="ref-row-click" data-fmt="${i}">
+                  <td class="mono-inline">${esc(f.spec)}</td>
+                  <td>${esc(f.desc)}</td>
+                  <td class="ref-row-hint">用法 ▸</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        ${pagerHtml(pageObj.id)}
+      `;
+
+      const renderKws = () => {
+        const q = state.kwSearch.trim().toLowerCase();
+        const items = KEYWORDS.filter((k) => !q || `${k.w} ${k.c} ${k.d}`.toLowerCase().includes(q));
+        document.getElementById("kwGrid").innerHTML = items.length
+          ? items.map((k) => `<button type="button" class="kw-card" data-kw="${esc(k.w)}"><div><span class="kw-word">${esc(k.w)}</span><span class="kw-cat">${esc(k.c)}</span><span class="kw-hint">▸</span></div><div class="kw-desc">${esc(k.d)}</div></button>`).join("")
+          : `<div class="empty-state">找不到相符關鍵字</div>`;
+      };
+      document.getElementById("kwGrid").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-kw]");
+        if (card) openKwModal(card.getAttribute("data-kw"));
+      });
+      document.getElementById("stdTable").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-std]");
+        if (!btn) return;
+        const key = btn.getAttribute("data-std");
+        const demo = STD_DEMOS[key];
+        if (demo) openDemoModal("標準函數庫", key, demo.desc, demo);
+      });
+      document.getElementById("escTable").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-esc]");
+        if (!row) return;
+        const item = ESCAPES[Number(row.getAttribute("data-esc"))];
+        if (item) openDemoModal(`跳脫序列 · ASCII ${item.ascii}`, item.seq, item.desc, item);
+      });
+      document.getElementById("fmtTable").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-fmt]");
+        if (!row) return;
+        const item = FORMATS[Number(row.getAttribute("data-fmt"))];
+        if (item) openDemoModal("格式指定符", item.spec, item.desc, item);
+      });
+      document.getElementById("kwSearch").addEventListener("input", (e) => { state.kwSearch = e.target.value; renderKws(); });
+      renderKws();
+    }
+
+    function addrFor(i) { return `0x7FF00${(i * 4).toString(16).toUpperCase()}`; }
+
+    function renderLabPage(pageObj) {
+      const root = document.getElementById("pageRoot");
+      root.innerHTML = `
+        <div class="glass-panel page-head">
+          <div>
+            <div class="page-chap">${esc(pageObj.chap)}</div>
+            <h1 class="page-title">${pageObj.num} ${esc(pageObj.label)}</h1>
+            <p class="page-sub">${esc(pageObj.desc)}</p>
+          </div>
+        </div>
+        <div class="glass-panel lab-panel">
+          <div class="lab-controls">
+            <button type="button" class="btn btn-gold" id="labDeref">*p += 10;</button>
+            <button type="button" class="btn" id="labNext">p++;</button>
+            <button type="button" class="btn" id="labPrev">p--;</button>
+            <button type="button" class="btn btn-magic" id="labMalloc">malloc / free</button>
+            <button type="button" class="btn" id="labReset">重設</button>
+          </div>
+          <div class="mem-grid">
+            <div class="mem-zone">
+              <div class="mem-zone-title"><span>Stack：arr[4]</span><span class="mono-inline">sizeof(int) = 4</span></div>
+              <div class="mem-cells" id="stackCells"></div>
+            </div>
+            <div class="mem-zone">
+              <div class="mem-zone-title"><span>指標 p 與 Heap</span><span id="heapState"></span></div>
+              <div class="mem-cells" id="ptrHeapCells"></div>
+            </div>
+          </div>
+          <div class="trace-box" id="traceBox"></div>
+        </div>
+        ${pagerHtml(pageObj.id)}
+      `;
+
+      const updateLabUI = () => {
+        document.getElementById("stackCells").innerHTML = state.lab.arr.map((v, i) => `
+          <div class="mem-cell ${i === state.lab.ptrIdx ? "is-target" : ""}">
+            <div class="mem-addr">${addrFor(i)}</div>
+            <div class="mem-name">arr[${i}]</div>
+            <div class="mem-val">${v}</div>
+            <div class="mem-tag">${i === state.lab.ptrIdx ? "← *p" : ""}</div>
+          </div>
+        `).join("");
+        const hs = document.getElementById("heapState");
+        hs.textContent = state.lab.heapAllocated ? "已配置 (8B)" : "已釋放";
+        hs.style.color = state.lab.heapAllocated ? "var(--accent-emerald)" : "var(--text-muted)";
+        const heapHtml = state.lab.heapAllocated
+          ? state.lab.heapValues.map((v, i) => `<div class="mem-cell"><div class="mem-addr">0x9A200${(i*4).toString(16).toUpperCase()}</div><div class="mem-name">heap[${i}]</div><div class="mem-val">${v}</div><div class="mem-tag">malloc</div></div>`).join("")
+          : `<div class="mem-cell is-freed"><div class="mem-addr">NULL</div><div class="mem-name">heap</div><div class="mem-val">—</div><div class="mem-tag">free</div></div>`;
+        document.getElementById("ptrHeapCells").innerHTML = `<div class="mem-cell is-pointer"><div class="mem-addr">0x7FF020</div><div class="mem-name">int *p</div><div class="mem-val" style="font-size:0.84rem;">${addrFor(state.lab.ptrIdx)}</div><div class="mem-tag">*p=${state.lab.arr[state.lab.ptrIdx]}</div></div>${heapHtml}`;
+        document.getElementById("traceBox").innerHTML = state.lab.logs.map((l, i) => `<div class="trace-line ${i === 0 ? "latest" : ""}">${i === 0 ? "▸ " : "  "}${esc(l)}</div>`).join("");
+      };
+      const push = (l) => { state.lab.logs.unshift(l); if (state.lab.logs.length > 6) state.lab.logs.pop(); updateLabUI(); };
+
+      document.getElementById("labDeref").addEventListener("click", () => { const i = state.lab.ptrIdx; state.lab.arr[i] += 10; push(`*p += 10; // arr[${i}] -> ${state.lab.arr[i]}`); });
+      document.getElementById("labNext").addEventListener("click", () => { if (state.lab.ptrIdx < 3) { state.lab.ptrIdx++; push(`p++; // +4B -> ${addrFor(state.lab.ptrIdx)}`); } else push("// 已達 arr[3]"); });
+      document.getElementById("labPrev").addEventListener("click", () => { if (state.lab.ptrIdx > 0) { state.lab.ptrIdx--; push(`p--; // -4B -> ${addrFor(state.lab.ptrIdx)}`); } else push("// 已在 arr[0]"); });
+      document.getElementById("labMalloc").addEventListener("click", () => { state.lab.heapAllocated = !state.lab.heapAllocated; push(state.lab.heapAllocated ? "heap = malloc(2 * sizeof(int));" : "free(heap); heap = NULL;"); });
+      document.getElementById("labReset").addEventListener("click", () => { state.lab = { arr: [10,20,30,40], ptrIdx: 0, heapAllocated: false, heapValues: [99,128], logs: ["int arr[4] = {10, 20, 30, 40}; int *p = arr;"] }; updateLabUI(); });
+      updateLabUI();
+    }
+
+    function renderQuizPage(pageObj) {
+      const root = document.getElementById("pageRoot");
+      root.innerHTML = `
+        <div class="glass-panel page-head">
+          <div>
+            <div class="page-chap">${esc(pageObj.chap)}</div>
+            <h1 class="page-title">${pageObj.num} ${esc(pageObj.label)}</h1>
+            <p class="page-sub">${esc(pageObj.desc)}</p>
+          </div>
+        </div>
+        <div class="glass-panel quiz-panel">
+          <div class="quiz-meta"><span id="qProg"></span><span id="qScore" style="color:var(--accent-gold-hover);"></span></div>
+          <h2 class="quiz-q" id="qText"></h2>
+          <div class="code-shell"><div class="code-bar"><span>quiz.c</span><span>C11</span></div><pre class="code-block" id="qCode"></pre></div>
+          <div class="quiz-options" id="qOpts"></div>
+          <div class="quiz-feedback" id="qFb"></div>
+          <div class="quiz-footer">
+            <button type="button" class="btn" id="qReset">重新作答</button>
+            <button type="button" class="btn btn-gold" id="qNext">下一題 →</button>
+          </div>
+        </div>
+        ${pagerHtml(pageObj.id)}
+      `;
+
+      const showQ = () => {
+        const q = QUIZ_DATA[state.quizIndex];
+        state.quizAnswered = false;
+        document.getElementById("qProg").textContent = `第 ${state.quizIndex + 1} / ${QUIZ_DATA.length} 題`;
+        document.getElementById("qScore").textContent = `得分：${state.quizScore}`;
+        document.getElementById("qText").textContent = q.q;
+        document.getElementById("qCode").innerHTML = `<code>${highlightC(q.code)}</code>`;
+        document.getElementById("qOpts").innerHTML = q.options.map((o, i) => `<button type="button" class="quiz-opt" data-opt="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join("");
+        const fb = document.getElementById("qFb"); fb.classList.remove("show"); fb.textContent = "";
+        document.getElementById("qNext").textContent = state.quizIndex === QUIZ_DATA.length - 1 ? "完成" : "下一題 →";
+      };
+
+      document.getElementById("qOpts").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-opt]");
+        if (!btn || state.quizAnswered) return;
+        state.quizAnswered = true;
+        const pick = Number(btn.getAttribute("data-opt"));
+        const q = QUIZ_DATA[state.quizIndex];
+        document.querySelectorAll("#qOpts .quiz-opt").forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add("correct"); });
+        if (pick === q.answer) { state.quizScore++; document.getElementById("qScore").textContent = `得分：${state.quizScore}`; } else btn.classList.add("wrong");
+        const fb = document.getElementById("qFb");
+        fb.textContent = (pick === q.answer ? "答對。" : "答錯。") + " " + q.explain;
+        fb.classList.add("show");
+      });
+      document.getElementById("qNext").addEventListener("click", () => {
+        if (!state.quizAnswered) { showToast("請先作答"); return; }
+        if (state.quizIndex < QUIZ_DATA.length - 1) { state.quizIndex++; showQ(); }
+        else { const fb = document.getElementById("qFb"); fb.textContent = `總分：${state.quizScore} / ${QUIZ_DATA.length}`; fb.classList.add("show"); }
+      });
+      document.getElementById("qReset").addEventListener("click", () => { state.quizIndex = 0; state.quizScore = 0; showQ(); });
+      showQ();
+    }
+
+    function renderBasesPage(pageObj) {
+      const root = document.getElementById("pageRoot");
+      const tableRows = Array.from({ length: 16 }, (_, n) => {
+        const bin = n.toString(2).padStart(4, "0");
+        const oct = n.toString(8).padStart(2, "0");
+        const hex = n.toString(16).toUpperCase();
+        return `<tr><td class="mono-inline">${n}</td><td class="mono-inline" style="color:var(--text-primary);">${bin}</td><td style="font-family:var(--font-mono);">${oct}</td><td style="font-family:var(--font-mono); color:var(--accent-gold-hover); font-weight:700;">${hex}</td></tr>`;
+      }).join("");
+
+      const guides = [
+        {
+          title: "1. 十進位 → 二／八／十六進位（連除法）",
+          desc: "將十進位整數反覆除以目標基底 B，每次記錄「餘數」，直到商為 0，最後將餘數由下往上（倒序）排列。",
+          code: `// 例：89(10) 轉 2 進位
+// 89 / 2 = 44 ... 1 (LSB)
+// 44 / 2 = 22 ... 0
+// 22 / 2 = 11 ... 0
+// 11 / 2 =  5 ... 1
+//  5 / 2 =  2 ... 1
+//  2 / 2 =  1 ... 0
+//  1 / 2 =  0 ... 1 (MSB)
+// 結果倒序讀 = 1011001(2)`
+        },
+        {
+          title: "2. 任意進位 → 十進位（位權展開）",
+          desc: "將每一位數字乘以基底 B 的對應次方（個位 B⁰、十位 B¹、百位 B²…），全部相加即得十進位。",
+          code: `// 2 進位轉 10 進位：
+// 1011001(2) = 1*64 + 0*32 + 1*16 + 1*8 + 0*4 + 0*2 + 1*1 = 89(10)
+// 8 進位轉 10 進位：
+// 346(8) = 3*64 + 4*8 + 6*1 = 230(10)
+// 16 進位轉 10 進位：
+// 5D(16) = 5*16 + 13*1 = 93(10)`
+        },
+        {
+          title: "3. 二進位 ↔ 八進位（每 3 bits 一組）",
+          desc: "因為 8 = 2³，只要從小數點（最右邊）起每 3 個二進位元分成一組，不足補 0，各自轉成 0～7 即可。",
+          code: `// 110010(2) -> (110)(010) -> 6 2 -> 62(8)
+// 346(8) -> 3(011) 4(100) 6(110) -> 011100110(2)`
+        },
+        {
+          title: "4. 二進位 ↔ 十六進位（每 4 bits 一組）",
+          desc: "因為 16 = 2⁴，每 4 個二進位元分成一組，不足補 0，對應 0～9 與 A(10)～F(15)。",
+          code: `// 1011001(2) -> (0101)(1001) -> 5 9 -> 59(16)
+// 9E2(16) -> 9(1001) E(1110) 2(0010) -> 100111100010(2)`
+        },
+        {
+          title: "5. 負整數與二補數（2's Complement）",
+          desc: "電腦以「二補數」儲存負整數：先寫出正數二進位，全部位元反相（1 的補數），最後再加 1。",
+          code: `// 例：以 8-bit 表示 -13
+// +13      = 00001101
+// 反相(~)  = 11110010  (1's complement)
+// + 1      = 11110011  (2's complement = -13)
+// 驗證：00001101 + 11110011 = 1 00000000 (溢位捨棄得 0)`
+        },
+        {
+          title: "6. 小數部分換算（連乘法取整數）",
+          desc: "十進位小數轉 B 進位：反覆乘以 B，每次取出「整數部分」由上往下（正序）排列，直到小數為 0 或達指定精度。",
+          code: `// 例：0.625(10) 轉 2 進位
+// 0.625 * 2 = 1.25 -> 取 1
+// 0.25  * 2 = 0.50 -> 取 0
+// 0.50  * 2 = 1.00 -> 取 1 (小數歸 0 結束)
+// 結果正序讀 = 0.101(2)`
+        },
+        {
+          title: "7. C 語言實作：前綴、格式碼與轉二進位函數",
+          desc: "C 常數可用前綴 0（八進位）、0x（十六進位）、0b（二進位，C23）；輸出二進位需自行用迴圈或位元位移。",
+          code: `#include <stdio.h>
+void show_binary(unsigned int n, int bits) {
+    for (int i = bits - 1; i >= 0; i--) {
+        putchar(((n >> i) & 1) ? '1' : '0');
+        if (i > 0 && i % 4 == 0) putchar(' ');
+    }
+    putchar('\\n');
+}
+int main(void) {
+    int a = 89, b = 062, c = 0x59;
+    printf("a=%d, %o(8), %X(16)\\n", a, a, a);
+    show_binary(a, 8);
+    printf("b=%d, c=%d\\n", b, c);
+    return 0;
+}`
+        }
+      ];
+
+      root.innerHTML = `
+        <div class="glass-panel page-head">
+          <div>
+            <div class="page-chap">${esc(pageObj.chap)}</div>
+            <h1 class="page-title">${pageObj.num} ${esc(pageObj.label)}</h1>
+            <p class="page-sub">${esc(pageObj.desc)}</p>
+          </div>
+          <div class="base-presets" style="margin-bottom:0;">
+            <span class="base-presets-label">快速帶入：</span>
+            <button type="button" class="btn-chip" data-preset="42">42</button>
+            <button type="button" class="btn-chip" data-preset="89">89</button>
+            <button type="button" class="btn-chip" data-preset="255">255</button>
+            <button type="button" class="btn-chip" data-preset="298">298</button>
+            <button type="button" class="btn-chip" data-preset="-13">-13</button>
+          </div>
+        </div>
+
+        <div class="glass-panel" style="padding:1.1rem; border-radius:20px; margin-bottom:1.1rem;">
+          <div class="base-grid">
+            <div class="base-card">
+              <div class="base-card-head"><strong>十進位（Decimal）</strong><span class="base-prefix">Base 10</span></div>
+              <input type="text" id="bDec" class="base-input" value="89" inputmode="numeric" />
+            </div>
+            <div class="base-card">
+              <div class="base-card-head"><strong>二進位（Binary）</strong><span class="base-prefix">0b</span></div>
+              <input type="text" id="bBin" class="base-input" value="1011001" />
+            </div>
+            <div class="base-card">
+              <div class="base-card-head"><strong>八進位（Octal）</strong><span class="base-prefix">0</span></div>
+              <input type="text" id="bOct" class="base-input" value="131" />
+            </div>
+            <div class="base-card">
+              <div class="base-card-head"><strong>十六進位（Hex）</strong><span class="base-prefix">0x</span></div>
+              <input type="text" id="bHex" class="base-input" value="59" />
+            </div>
+          </div>
+
+          <div class="custom-base-row">
+            <label>自訂基底換算（2～36 進位）：
+              <input type="number" id="bCustomRadix" class="base-num-select" min="2" max="36" value="7" />
+            </label>
+            <span class="mono-inline" id="bCustomOut" style="font-size:0.95rem;">結果：155 (base 7)</span>
+            <span id="bTwosOut" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-secondary); margin-left:auto;"></span>
+          </div>
+          <div class="base-err" id="bErr"></div>
+
+          <div style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.2rem;">4-bit 分組（二進位 ↔ 十六進位）：</div>
+          <div class="bit-groups" id="bHexGroups"></div>
+
+          <div style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.75rem;">3-bit 分組（二進位 ↔ 八進位）：</div>
+          <div class="bit-groups" id="bOctGroups"></div>
+        </div>
+
+        <h2 class="sub-heading">逐步計算過程</h2>
+        <div class="step-grid" id="bSteps"></div>
+
+        <h2 class="sub-heading">0～15 四種進位對照總表</h2>
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead><tr><th>十進位 (Dec)</th><th>二進位 (Bin, 4-bit)</th><th>八進位 (Oct)</th><th>十六進位 (Hex)</th></tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+
+        <h2 class="sub-heading">換算方式與 C 語言實作大全</h2>
+        <div class="guide-grid" id="bGuides">
+          ${guides.map((g, i) => `
+            <article class="guide-card">
+              <h3>${esc(g.title)}</h3>
+              <p>${esc(g.desc)}</p>
+              <div class="code-wrap">
+                <button type="button" class="copy-mini" data-gcopy="${i}">複製</button>
+                <pre class="code-block"><code>${highlightC(g.code)}</code></pre>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+
+        ${pagerHtml(pageObj.id)}
+      `;
+
+      const bDec = document.getElementById("bDec");
+      const bBin = document.getElementById("bBin");
+      const bOct = document.getElementById("bOct");
+      const bHex = document.getElementById("bHex");
+      const bErr = document.getElementById("bErr");
+      const bRadix = document.getElementById("bCustomRadix");
+      const bCustomOut = document.getElementById("bCustomOut");
+      const bTwosOut = document.getElementById("bTwosOut");
+      const bHexGroups = document.getElementById("bHexGroups");
+      const bOctGroups = document.getElementById("bOctGroups");
+      const bSteps = document.getElementById("bSteps");
+      let currentVal = 89n;
+
+      const buildDivSteps = (val, base, label) => {
+        if (val === 0n) return `0 ÷ ${base} = 0 ... 餘 0\n結果：0 (${label})`;
+        const neg = val < 0n;
+        let n = neg ? -val : val;
+        const lines = [];
+        const digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const rems = [];
+        while (n > 0n && lines.length < 24) {
+          const q = n / BigInt(base);
+          const r = Number(n % BigInt(base));
+          rems.push(digits[r]);
+          lines.push(`${n.toString()} ÷ ${base} = ${q.toString()} ... 餘 ${r}${r >= 10 ? ` (${digits[r]})` : ""}`);
+          n = q;
+        }
+        const out = (neg ? "-" : "") + rems.reverse().join("");
+        lines.push(`由下往上讀：${out} (${label})`);
+        return lines.join("\n");
+      };
+
+      const buildWeightSteps = (val, base, label) => {
+        const neg = val < 0n;
+        const s = (neg ? -val : val).toString(base).toUpperCase();
+        const terms = [];
+        for (let i = 0; i < s.length; i++) {
+          const d = parseInt(s[i], base);
+          const p = s.length - 1 - i;
+          if (d !== 0 || s.length === 1) terms.push(`${d}×${base}^${p}`);
+        }
+        return `${neg ? "-" : ""}${s}(${label})\n= ${neg ? "-(" : ""}${terms.join(" + ")}${neg ? ")" : ""}\n= ${val.toString(10)}(10)`;
+      };
+
+      const renderGroups = (absBin, size, base) => {
+        const padLen = Math.ceil(Math.max(1, absBin.length) / size) * size;
+        const padded = absBin.padStart(padLen, "0");
+        const out = [];
+        for (let i = 0; i < padded.length; i += size) {
+          const chunk = padded.slice(i, i + size);
+          const v = parseInt(chunk, 2).toString(base).toUpperCase();
+          out.push(`<div class="bit-group"><div class="bg-bits">${chunk}</div><div class="bg-val">${v}</div></div>`);
+        }
+        return out.join("");
+      };
+
+      const updateAll = (source) => {
+        [bDec, bBin, bOct, bHex].forEach((el) => el.classList.remove("invalid"));
+        bErr.textContent = "";
+        const radix = Math.min(36, Math.max(2, parseInt(bRadix.value, 10) || 10));
+        const val = currentVal;
+        const neg = val < 0n;
+        const abs = neg ? -val : val;
+
+        if (source !== "dec") bDec.value = val.toString(10);
+        if (source !== "bin") bBin.value = (neg ? "-" : "") + abs.toString(2);
+        if (source !== "oct") bOct.value = (neg ? "-" : "") + abs.toString(8);
+        if (source !== "hex") bHex.value = (neg ? "-" : "") + abs.toString(16).toUpperCase();
+
+        bCustomOut.textContent = `結果：${neg ? "-" : ""}${abs.toString(radix).toUpperCase()} (base ${radix})`;
+
+        // Two's complement display for 8-bit or 16-bit signed range
+        if (val >= -128n && val <= 127n) {
+          const tc = ((val + 256n) % 256n).toString(2).padStart(8, "0");
+          bTwosOut.textContent = `8-bit 二補數：${tc.slice(0,4)} ${tc.slice(4)}`;
+        } else if (val >= -32768n && val <= 32767n) {
+          const tc = ((val + 65536n) % 65536n).toString(2).padStart(16, "0");
+          bTwosOut.textContent = `16-bit 二補數：${tc.match(/.{4}/g).join(" ")}`;
+        } else {
+          bTwosOut.textContent = `超出 16-bit 有號範圍`;
+        }
+
+        const absBin = abs.toString(2);
+        bHexGroups.innerHTML = renderGroups(absBin, 4, 16);
+        bOctGroups.innerHTML = renderGroups(absBin, 3, 8);
+
+        bSteps.innerHTML = `
+          <div class="step-box"><h4>10 → 2 進位（連除法）</h4><pre class="step-pre">${esc(buildDivSteps(val, 2, "2進位"))}</pre></div>
+          <div class="step-box"><h4>10 → 16 進位（連除法）</h4><pre class="step-pre">${esc(buildDivSteps(val, 16, "16進位"))}</pre></div>
+          <div class="step-box"><h4>2 → 10 進位（位權展開）</h4><pre class="step-pre">${esc(buildWeightSteps(val, 2, "2"))}</pre></div>
+          <div class="step-box"><h4>16 → 10 進位（位權展開）</h4><pre class="step-pre">${esc(buildWeightSteps(val, 16, "16"))}</pre></div>
+        `;
+      };
+
+      const parseByBase = (raw, base, el, src) => {
+        let s = raw.trim().replace(/[\s_]/g, "");
+        if (!s || s === "-") return;
+        const neg = s.startsWith("-");
+        if (neg) s = s.slice(1);
+        if (base === 16) s = s.replace(/^0x/i, "");
+        if (base === 2) s = s.replace(/^0b/i, "");
+        if (base === 8 && s.length > 1) s = s.replace(/^0/, "");
+        const patterns = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9a-fA-F]+$/ };
+        if (!patterns[base].test(s)) {
+          el.classList.add("invalid");
+          bErr.textContent = `輸入包含非 ${base} 進位的合法字元`;
+          return;
+        }
+        try {
+          const parsed = base === 10 ? BigInt(s)
+            : base === 16 ? BigInt("0x" + s)
+            : base === 8 ? BigInt("0o" + s)
+            : BigInt("0b" + s);
+          currentVal = neg ? -parsed : parsed;
+          updateAll(src);
+        } catch {
+          el.classList.add("invalid");
+          bErr.textContent = "無法解析數值";
+        }
+      };
+
+      bDec.addEventListener("input", (e) => parseByBase(e.target.value, 10, bDec, "dec"));
+      bBin.addEventListener("input", (e) => parseByBase(e.target.value, 2, bBin, "bin"));
+      bOct.addEventListener("input", (e) => parseByBase(e.target.value, 8, bOct, "oct"));
+      bHex.addEventListener("input", (e) => parseByBase(e.target.value, 16, bHex, "hex"));
+      bRadix.addEventListener("input", () => updateAll("radix"));
+
+      root.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentVal = BigInt(btn.getAttribute("data-preset"));
+          updateAll("preset");
+        });
+      });
+
+      document.getElementById("bGuides").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-gcopy]");
+        if (!btn) return;
+        const g = guides[Number(btn.getAttribute("data-gcopy"))];
+        if (g) copyText(g.code, `已複製：${g.title}`);
+      });
+
+      updateAll("init");
+    }
+
+    function renderActivePage() {
+      const pageObj = PAGES.find((p) => p.id === state.page) || PAGES[0];
+      renderSidebar();
+      if (pageObj.type === "syntax") renderSyntaxPage(pageObj);
+      else if (pageObj.type === "glossary") renderGlossaryPage(pageObj);
+      else if (pageObj.type === "bases") renderBasesPage(pageObj);
+      else if (pageObj.type === "lab") renderLabPage(pageObj);
+      else if (pageObj.type === "quiz") renderQuizPage(pageObj);
+    }
+
+    // Custom dropdown helper
+    function closeAllSelects(except = null) {
+      document.querySelectorAll(".custom-select.open").forEach((s) => { if (s !== except) s.classList.remove("open"); });
+    }
+    function bindCustomSelects() {
+      document.querySelectorAll(".custom-select").forEach((sel) => {
+        const key = sel.getAttribute("data-select");
+        sel.querySelector(".custom-select-trigger").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = !sel.classList.contains("open");
+          closeAllSelects(sel);
+          sel.classList.toggle("open", willOpen);
+        });
+        sel.querySelectorAll(".custom-select-option").forEach((opt) => {
+          opt.addEventListener("click", () => {
+            const val = opt.getAttribute("data-value");
+            if (key === "level") state.level = val;
+            if (key === "status") state.status = val;
+            sel.querySelectorAll(".custom-select-option").forEach((o) => o.classList.remove("selected"));
+            opt.classList.add("selected");
+            sel.querySelector(".custom-select-value").textContent = opt.textContent;
+            sel.classList.remove("open");
+            renderCardsGrid(state.page);
+          });
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. Detail Modal (3-tier + Equivalent Forms)
+    // =========================================================================
+    function renderModalTier() {
+      const m = MODULES.find((x) => x.id === state.activeModalId);
+      if (!m) return;
+      const t = state.activeTier;
+      const ex = m.examples[t];
+      document.querySelectorAll(".tier-tab").forEach((b) => {
+        const bt = b.getAttribute("data-tier");
+        b.classList.remove("active-basic", "active-intermediate", "active-hard");
+        if (bt === t) b.classList.add(`active-${t}`);
+      });
+      document.getElementById("tierTitle").textContent = ex.title;
+      document.getElementById("modalFilename").textContent = ex.filename;
+      document.getElementById("modalCode").innerHTML = `<code>${highlightC(ex.code)}</code>`;
+      document.getElementById("modalOutput").textContent = ex.output;
+      document.getElementById("modalEquivList").innerHTML = ex.equiv.map((x) => `<li>${esc(x)}</li>`).join("");
+      document.getElementById("modalExplainList").innerHTML = ex.points.map((x) => `<li>${esc(x)}</li>`).join("");
+      document.getElementById("modalPitfall").textContent = ex.pitfall;
+    }
+
+    let activeDemoCode = "";
+    function openDemoModal(cat, title, desc, demo) {
+      if (!demo) return;
+      activeDemoCode = demo.code || "";
+      document.getElementById("kwModalCat").textContent = cat;
+      document.getElementById("kwModalTitle").textContent = title;
+      document.getElementById("kwModalDesc").textContent = desc;
+      document.getElementById("kwModalFile").textContent = demo.file || "demo.c";
+      document.getElementById("kwModalCode").innerHTML = `<code>${highlightC(demo.code || "")}</code>`;
+      document.getElementById("kwModalInput").textContent = demo.input || "(無)";
+      document.getElementById("kwModalOutput").textContent = demo.output || "";
+      document.getElementById("kwModalNote").textContent = demo.note || "";
+      document.getElementById("copyKwCodeBtn").setAttribute("data-word", title);
+      document.getElementById("kwModal").classList.add("open");
+    }
+    function openKwModal(word) {
+      const kw = KEYWORDS.find((k) => k.w === word);
+      const demo = KW_DEMOS[word];
+      if (!kw || !demo) return;
+      openDemoModal(kw.c, kw.w, kw.d, demo);
+    }
+
+    function openDetailModal(id, tier = "basic") {
+      const idx = MODULES.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const m = MODULES[idx];
+      state.activeModalId = id; state.activeTier = tier;
+      document.getElementById("modalBadges").innerHTML = `<span class="badge badge-chap">${esc(m.chap)}</span><span class="${levelClass(m.level)}">${esc(m.level)}</span>`;
+      document.getElementById("modalTitle").textContent = m.title;
+      document.getElementById("modalEng").textContent = m.eng;
+      document.getElementById("modalToggleDoneBtn").textContent = state.mastered[id] ? "已掌握 ✓" : "標記掌握";
+      document.getElementById("modalPrevBtn").disabled = idx === 0;
+      document.getElementById("modalNextBtn").disabled = idx === MODULES.length - 1;
+      renderModalTier();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    // Starfield
+    function initStarfield() {
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let stars = [], w = 0, h = 0, raf = null;
+      function resize() {
+        w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(72, Math.floor((w * h) / 18000)) }, () => ({
+          x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.35, a: Math.random() * 0.45 + 0.18,
+          vx: (Math.random() - 0.5) * 0.05, vy: (Math.random() - 0.5) * 0.05, gold: Math.random() > 0.72
+        }));
+        draw();
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.gold ? `rgba(243,229,171,${s.a})` : `rgba(186,230,253,${s.a * 0.85})`;
+          ctx.fill();
+          if (!reduced) { s.x += s.vx; s.y += s.vy; if (s.x < 0) s.x = w; if (s.x > w) s.x = 0; if (s.y < 0) s.y = h; if (s.y > h) s.y = 0; }
+        }
+        if (!reduced) raf = requestAnimationFrame(draw);
+      }
+      resize();
+      window.addEventListener("resize", () => { if (raf) cancelAnimationFrame(raf); resize(); });
+    }
+
+    // =========================================================================
+    // 7. Global Events
+    // =========================================================================
+    function bindGlobal() {
+      // Topbar theme & font size
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyPrefs(); saveState();
+      });
+      document.querySelectorAll(".seg-btn[data-cjk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cjkfont = btn.getAttribute("data-cjk");
+          applyPrefs(); saveState();
+        });
+      });
+      document.querySelectorAll(".seg-btn[data-size]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fontsize = btn.getAttribute("data-size");
+          applyPrefs(); saveState();
+        });
+      });
+
+      // Brand -> page 1
+      document.getElementById("brandBtn").addEventListener("click", () => {
+        state.page = "basics"; state.search = ""; closeMobileSidebar(); renderActivePage(); window.scrollTo(0, 0);
+      });
+
+      // Mobile sidebar
+      document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+        document.getElementById("sidebarBackdrop").classList.toggle("open");
+      });
+      document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+      // Delegated page switching (sidebar + pager)
+      document.addEventListener("click", (e) => {
+        const navBtn = e.target.closest("[data-page]");
+        if (navBtn) {
+          state.page = navBtn.getAttribute("data-page");
+          state.search = ""; state.level = "all"; state.status = "all";
+          closeMobileSidebar();
+          renderActivePage();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        if (!e.target.closest(".custom-select")) closeAllSelects();
+      });
+
+      // Delegated card actions
+      document.getElementById("pageRoot").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        const m = MODULES.find((x) => x.id === id);
+        if (!m) return;
+        if (action === "copy") copyText(m.preview, "已複製");
+        else if (action === "done") { state.mastered[id] = !state.mastered[id]; saveState(); updateProgress(); renderCardsGrid(state.page); }
+        else if (action === "save") { state.saved[id] = !state.saved[id]; saveState(); updateProgress(); renderCardsGrid(state.page); }
+        else if (action === "detail") openDetailModal(id, "basic");
+      });
+
+      // Detail modal
+      document.querySelectorAll(".tier-tab").forEach((t) => {
+        t.addEventListener("click", () => { state.activeTier = t.getAttribute("data-tier"); renderModalTier(); });
+      });
+      document.getElementById("closeKwModal").addEventListener("click", () => document.getElementById("kwModal").classList.remove("open"));
+      document.getElementById("kwModal").addEventListener("click", (e) => { if (e.target.id === "kwModal") document.getElementById("kwModal").classList.remove("open"); });
+      document.getElementById("copyKwCodeBtn").addEventListener("click", () => {
+        if (activeDemoCode) copyText(activeDemoCode, "已複製示範程式碼");
+      });
+      document.getElementById("closeDetailModal").addEventListener("click", () => document.getElementById("detailModal").classList.remove("open"));
+      document.getElementById("detailModal").addEventListener("click", (e) => { if (e.target.id === "detailModal") document.getElementById("detailModal").classList.remove("open"); });
+      document.getElementById("modalCopyBtn").addEventListener("click", () => {
+        const m = MODULES.find((x) => x.id === state.activeModalId);
+        if (m) copyText(m.examples[state.activeTier].code, "已複製範例");
+      });
+      document.getElementById("modalToggleDoneBtn").addEventListener("click", () => {
+        const id = state.activeModalId;
+        if (!id) return;
+        state.mastered[id] = !state.mastered[id];
+        saveState(); updateProgress();
+        if (document.getElementById("cardsGrid")) renderCardsGrid(state.page);
+        document.getElementById("modalToggleDoneBtn").textContent = state.mastered[id] ? "已掌握 ✓" : "標記掌握";
+      });
+      document.getElementById("modalPrevBtn").addEventListener("click", () => {
+        const idx = MODULES.findIndex((x) => x.id === state.activeModalId);
+        if (idx > 0) openDetailModal(MODULES[idx - 1].id, state.activeTier);
+      });
+      document.getElementById("modalNextBtn").addEventListener("click", () => {
+        const idx = MODULES.findIndex((x) => x.id === state.activeModalId);
+        if (idx < MODULES.length - 1) openDetailModal(MODULES[idx + 1].id, state.activeTier);
+      });
+
+      // JSON modal
+      document.getElementById("openJsonBtn").addEventListener("click", () => {
+        const sample = { textbook: "C語言教學手冊 第四版", pages: PAGES.length, modules: MODULES.slice(0, 1), keywordsCount: KEYWORDS.length };
+        document.getElementById("jsonPreview").textContent = JSON.stringify(sample, null, 2);
+        document.getElementById("jsonCountLabel").textContent = `共 ${PAGES.length} 頁、${MODULES.length} 個主題（${MODULES.length * 3} 組範例）、${KEYWORDS.length} 個關鍵字`;
+        document.getElementById("jsonModal").classList.add("open");
+      });
+      document.getElementById("closeJsonModal").addEventListener("click", () => document.getElementById("jsonModal").classList.remove("open"));
+      document.getElementById("jsonModal").addEventListener("click", (e) => { if (e.target.id === "jsonModal") document.getElementById("jsonModal").classList.remove("open"); });
+      document.getElementById("copyJsonBtn").addEventListener("click", () => copyText(document.getElementById("jsonPreview").textContent, "已複製 JSON"));
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+        const data = { textbook: "C語言教學手冊 第四版", pages: PAGES, modules: MODULES, keywords: KEYWORDS, stdFuncs: STD_FUNCS, escapes: ESCAPES, formats: FORMATS };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "c_textbook_data.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        showToast("已下載 c_textbook_data.json");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAllSelects();
+          document.getElementById("kwModal").classList.remove("open");
+          document.getElementById("detailModal").classList.remove("open");
+          document.getElementById("jsonModal").classList.remove("open");
+          closeMobileSidebar();
+        }
+      });
+    }
+
+    // Boot
+    loadState();
+    applyPrefs();
+    initStarfield();
+    bindGlobal();
+    renderActivePage();
+  </script>
+</body>
+</html>
